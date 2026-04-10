@@ -1,0 +1,70 @@
+{
+  "name": "sky-games",
+  "version": "1.0.0",
+  "description": "Sky Games by Sky Centers — kata scoring, sparring brackets, sword fighting, and live TV display",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --mac --win --linux",
+    "build:mac": "electron-builder --mac",
+    "build:win": "electron-builder --win",
+    "build:linux": "electron-builder --linux",
+    "build:chromebook": "electron-builder --linux AppImage"
+  },
+  "author": {
+    "name": "Sky Centers",
+    "email": "info@skycenters.com"
+  },
+  "homepage": "https://skycenters.com",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.skycenters.skygames",
+    "productName": "Sky Games",
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "xlsx.full.min.js",
+      "manifest.json",
+      "sw.js",
+      "icon-192.png",
+      "icon-512.png"
+    ],
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.sports"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": ["x64"]
+        },
+        {
+          "target": "deb",
+          "arch": ["x64"]
+        }
+      ],
+      "category": "Game",
+      "synopsis": "Sky Games tournament scoring",
+      "description": "Sky Games by Sky Centers — kata scoring, sparring brackets, sword fighting, and live TV display",
+      "maintainer": "Sky Centers <info@skycenters.com>"
+    },
+    "nsis": {
+      "oneClick": true,
+      "allowToChangeInstallationDirectory": false
+    }
+  }
+}

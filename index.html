@@ -1,0 +1,2357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' https://cdnjs.cloudflare.com https://www.gstatic.com; connect-src 'self' https://*.firebaseio.com https://*.googleapis.com wss://*.firebaseio.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; worker-src 'self'; img-src 'self' data:;"/>
+<title>Sky Games — Sky Centers</title>
+<link rel="manifest" href="manifest.json"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Sky Games"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.development.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.development.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="xlsx.full.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;--surface:#151520;--surface2:#1c1c2a;--border:#2a2a3a;
+  --accent:#3b82f6;--red:#c0392b;--green:#27ae60;
+  --text:#f0f0f0;--muted:#808090;--radius:10px;
+}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;font-size:15px}
+h1,h2,h3,.display{font-family:'Bebas Neue',sans-serif;letter-spacing:.06em}
+/* scrollbar */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--surface)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* NAV */
+.nav{display:flex;align-items:center;gap:6px;padding:12px 20px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:200;flex-wrap:wrap}
+.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;color:var(--accent);letter-spacing:.12em;margin-right:auto}
+.nav-btn{padding:12px 30px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:1rem;transition:all .15s;white-space:nowrap}
+.nav-btn.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:700}
+.nav-btn:hover:not(.active){border-color:var(--accent);color:var(--accent)}
+
+/* PAGE */
+.page{max-width:980px;margin:0 auto;padding:24px 16px}
+.page-title{font-size:2.2rem;color:var(--accent);margin-bottom:18px}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.card-title{font-size:1rem;font-weight:600;margin-bottom:14px;color:var(--text)}
+
+/* FORM */
+.form-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:110px}
+.field label{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+input,select{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:8px 11px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.88rem;outline:none;transition:border .15s;width:100%}
+input:focus,select:focus{border-color:var(--accent)}
+select option{background:var(--surface2)}
+
+/* BUTTONS */
+.btn{padding:16px 36px;border-radius:10px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;font-size:1.1rem;transition:all .15s;white-space:nowrap}
+.btn-primary{background:var(--accent);color:#000}
+.btn-primary:hover{opacity:.85}
+.btn-danger{background:var(--red);color:#fff}
+.btn-danger:hover{opacity:.85}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn-green{background:var(--green);color:#fff}
+.btn-sm{padding:10px 22px;font-size:1rem}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:.86rem}
+.tbl th{text-align:left;padding:7px 10px;color:var(--muted);font-weight:500;border-bottom:1px solid var(--border);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tbody tr:hover td{background:var(--surface2)}
+
+/* BADGES */
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:.72rem;font-weight:600;background:var(--surface2);border:1px solid var(--border)}
+.div-tag{background:#161828;border-color:#253060;color:#7aa0e0;font-size:.7rem}
+
+/* DIVISION HEADER */
+.div-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.div-label{font-family:'Bebas Neue',sans-serif;font-size:1.25rem;color:var(--accent);letter-spacing:.06em}
+
+/* TABS */
+.tabs{display:flex;gap:5px;margin-bottom:18px;flex-wrap:wrap}
+.tab{padding:12px 30px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-size:1rem;font-family:'DM Sans',sans-serif;transition:all .15s}
+.tab.active{background:var(--surface2);border-color:var(--accent);color:var(--accent);font-weight:600}
+
+/* RING PILLS */
+.ring-pills{display:flex;gap:7px;margin-bottom:18px;flex-wrap:wrap}
+.ring-pill{padding:12px 30px;border-radius:24px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-size:1rem;font-family:'DM Sans',sans-serif;transition:all .15s}
+.ring-pill.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:700}
+
+/* SCORE CHIP */
+.score-chip{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:var(--accent);background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:4px 14px;display:inline-block}
+.score-input-box{width:80px;text-align:center;font-size:1rem;font-weight:600}
+
+/* RANKS */
+.rank-1{color:#3b82f6;font-weight:700}
+.rank-2{color:#b0b8d0}
+.rank-3{color:#c08050}
+
+/* BRACKET */
+.bracket-scroll{overflow-x:auto;padding-bottom:8px}
+.bracket{display:flex;align-items:stretch;gap:0;min-width:max-content}
+.round-col{display:flex;flex-direction:column;justify-content:space-around;min-width:190px;padding:0 10px;border-right:1px solid var(--border)}
+.round-col:last-child{border-right:none}
+.round-label{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;text-align:center;padding-bottom:10px}
+.match-box{background:var(--surface2);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin:5px 0}
+.match-fighter{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;cursor:pointer;transition:background .12s;gap:6px;min-height:42px}
+.match-fighter.slot-0{background:#0f1e45}
+.match-fighter.slot-1{background:#451015}
+.match-fighter:hover{background:#1a2040}
+.match-fighter.winner{background:#152515;border-left:3px solid var(--green)}
+.match-fighter.loser{opacity:.45}
+
+/* KATA ALTERNATING ROWS */
+.kata-row-even{background:#0f1e45;border-radius:8px;padding:14px;margin-bottom:2px}
+.kata-row-odd{background:#451015;border-radius:8px;padding:14px;margin-bottom:2px}
+.match-fighter.bye{color:var(--muted);font-style:italic;cursor:default;font-size:.82rem}
+.match-divider{height:1px;background:var(--border)}
+.fighter-name{flex:1;font-size:.84rem;font-weight:500}
+.pts-control{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.pts-num{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--accent);min-width:22px;text-align:center}
+.pts-btn{width:44px;height:44px;border-radius:8px;border:none;background:var(--border);color:var(--text);cursor:pointer;font-size:1.4rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .12s}
+.pts-btn:hover{background:var(--accent);color:#000}
+
+/* TIMER */
+.timer-big{font-family:'Bebas Neue',sans-serif;font-size:3.2rem;color:var(--accent);letter-spacing:.1em;line-height:1}
+.timer-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}
+
+/* TV DISPLAY */
+.tv-wrap{min-height:100vh;background:#06060c;display:flex;flex-direction:column;align-items:center;padding:32px 16px}
+.tv-logo{font-family:'Bebas Neue',sans-serif;font-size:3rem;color:var(--accent);letter-spacing:.2em;margin-bottom:4px}
+.tv-sub{color:var(--muted);font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:32px}
+.tv-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;width:100%;max-width:860px}
+@media(max-width:600px){.tv-grid{grid-template-columns:1fr}}
+.tv-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px}
+.tv-ring-title{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;color:var(--accent);letter-spacing:.08em;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:14px}
+.tv-div-label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin-bottom:12px}
+.tv-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border)}
+.tv-row:last-child{border-bottom:none}
+.tv-rank{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;color:var(--muted);min-width:28px}
+.tv-name{flex:1;font-size:.95rem;font-weight:500}
+.tv-score{font-family:'Bebas Neue',sans-serif;font-size:1.9rem;color:var(--accent)}
+.tv-match{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tv-fighter-block{text-align:center;flex:1}
+.tv-fighter-name{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:.04em;line-height:1.1}
+.tv-fighter-pts{font-family:'Bebas Neue',sans-serif;font-size:3.5rem;color:var(--accent);line-height:1}
+.tv-vs{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--muted)}
+.tv-empty{color:var(--muted);font-style:italic;font-size:.85rem;padding:8px 0}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:36px;color:var(--muted)}
+.empty-icon{font-size:2.4rem;margin-bottom:8px}
+
+/* ALERT */
+.alert{background:#161828;border:1px solid #253060;border-radius:8px;padding:11px 15px;color:#7aa0e0;font-size:.83rem;margin-bottom:14px;line-height:1.5}
+
+/* WIN BADGE */
+.win-label{font-size:.68rem;background:var(--green);color:#fff;border-radius:3px;padding:1px 5px;margin-left:4px;font-weight:700}
+.tie-label{font-size:.72rem;background:#c0870a;color:#000;border-radius:4px;padding:2px 8px;margin-left:6px;font-weight:700;letter-spacing:.03em}
+.tie-row td{background:#2a1f00 !important}
+.match-box.tied{border:2px solid #c0870a;box-shadow:0 0 8px rgba(192,135,10,.3)}
+
+/* LOBBY */
+.lobby{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;background:var(--bg);padding:24px}
+.lobby-title{font-family:'Bebas Neue',sans-serif;font-size:3rem;color:var(--accent);letter-spacing:.2em;margin-bottom:4px}
+.lobby-sub{color:var(--muted);font-size:.82rem;letter-spacing:.1em;margin-bottom:36px}
+.lobby-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px;width:100%;max-width:400px;text-align:center}
+.lobby-card h3{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:var(--accent);margin-bottom:14px;letter-spacing:.06em}
+.lobby-code{font-family:'Bebas Neue',sans-serif;font-size:2.4rem;color:var(--accent);letter-spacing:.2em;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 20px;display:inline-block;margin:10px 0}
+.lobby-or{color:var(--muted);font-size:.78rem;margin:18px 0;text-transform:uppercase;letter-spacing:.15em}
+.lobby-input{text-align:center;font-size:1.2rem;font-family:'Bebas Neue',sans-serif;letter-spacing:.15em;text-transform:uppercase}
+
+/* CONNECTION DOT */
+.conn-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}
+.conn-dot.on{background:var(--green)}
+.conn-dot.off{background:var(--red)}
+.conn-badge{display:flex;align-items:center;font-size:.72rem;color:var(--muted);margin-left:8px;gap:2px}
+.room-code-badge{font-family:'Bebas Neue',sans-serif;font-size:.85rem;color:var(--accent);background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:2px 10px;letter-spacing:.1em;margin-left:6px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState, useEffect, useRef, useCallback} = React;
+
+// ── Firebase config ────────────────────────────────────────────────────��─────
+// SETUP: Go to https://console.firebase.google.com
+// 1. Create a project (free, no billing needed)
+// 2. Go to Realtime Database → Create Database → Start in test mode
+// 3. Go to Project Settings → General → Your apps → Add web app
+// 4. Copy your config values below
+const FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  databaseURL: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+
+const firebaseReady = FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL;
+let db = null;
+if (firebaseReady) {
+  firebase.initializeApp(FIREBASE_CONFIG);
+  db = firebase.database();
+}
+
+function generateRoomCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "";
+  for (let i = 0; i < 5; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  return code;
+}
+
+// ── constants ────────────────────────────────────────────────────────────────
+const ALL_EVENTS = ["Forms","Under-rank Musical","BlackBelt Musical","Weapons","Beginner Challenge","Sparring","Padded Sword Fighting"];
+const EVENT_MODE = {
+  "Forms":"kata","Under-rank Musical":"kata","BlackBelt Musical":"kata",
+  "Weapons":"kata",
+  "Beginner Challenge":"bc",
+  "Sparring":"sparring","Padded Sword Fighting":"sword",
+};
+const AGE_GROUPS = [
+  {label:"Ninjas (4-5)",  min:4,  max:5 },
+  {label:"Junior (6-7)",  min:6,  max:7 },
+  {label:"Junior (8-9)",  min:8,  max:9 },
+  {label:"Youth (10-12)",min:10, max:12},
+  {label:"Teen (13-17)", min:13, max:17},
+  {label:"Adult (18+)",  min:18, max:99},
+];
+const ROUND_NAMES = ["Round of 16","Quarterfinals","Semifinals","Final"];
+
+// 61 competitors - auto-generated from sky_games_divisions_clean.xlsx
+const PRESET_ROSTER = [
+  {"name": "Sofia Andreevski", "age": 13, "dob": "03/11/2013", "rank": "Black Belt", "program": "Black Belt", "events": ["Weapons"], "blackBelt": true, "assignedDivs": {"Weapons": "Black Belt 12-13 year olds"}},
+  {"name": "Maxine Apostol", "age": 7, "dob": "03/04/2019", "rank": "Beginner", "program": "BBC", "events": ["Forms"], "blackBelt": false, "assignedDivs": {"Forms": "7u Beginner"}},
+  {"name": "Moty Apostol", "age": 9, "dob": "11/22/2016", "rank": "Beginner", "program": "BBC", "events": ["Forms", "Weapons"], "blackBelt": false, "assignedDivs": {"Weapons": "BBC 8-9 year olds", "Forms": "8-10 Beginner"}},
+  {"name": "Alex Armacost", "age": 13, "dob": "03/09/2013", "rank": "Intermediate", "program": "MC", "events": ["Forms", "Sparring", "Under-rank Musical", "Weapons"], "blackBelt": false, "assignedDivs": {"Weapons": "MC 10-13 year olds", "Forms": "Int/Adv Teen & Adults", "Sparring": "11-13 MC", "Under-rank Musical": "UR Musical"}},
+  {"name": "Genevieve Armacost", "age": 10, "dob": "05/26/2015", "rank": "Beginner", "program": "BBC", "events": ["Forms", "Sparring", "Weapons"], "blackBelt": false, "assignedDivs": {"Weapons": "BBC 10-11 year olds", "Forms": "8-10 Beginner", "Sparring": "9-10 BBC"}},
+  {"name": "Hermione Booker", "age": 7, "dob": "01/21/2019", "rank": "Intermediate", "program": "BBC", "events": ["Forms", "Sparring", "Weapons"], "blackBelt": false, "assignedDivs": {"Weapons": "BBC 5-7 year olds", "Forms": "7-8 INT", "Sparring": "7-8 BBC"}},
+  {"name": "Lyla Carmean", "age": 8, "dob": "08/21/2017", "rank": "White Belt", "program": "Basic", "events": ["Beginner Challenge"], "blackBelt": false, "assignedDivs": {"Beginner Challenge": "2026-08-10"}},
+  {"name": "Jonathan Charbonneau", "age": 59, "dob": "07/13/1966", "rank": "Black Belt", "program": "Black Belt", "events": ["BlackBelt Musical", "Weapons"], "blackBelt": true, "assignedDivs": {"Weapons": "Black Belt Teen and Adult", "BlackBelt Musical": "Black Belt Musical"}},
+  {"name": "Theo Cielo", "age": 8, "dob": "01/19/2018", "rank": "Advanced", "program": "BBC", "events": ["Forms"], "blackBelt": false, "assignedDivs": {"Forms": "Advanced 8u"}},
+  {"name": "Dominic Clavio", "age": 5, "dob": "07/20/2020", "rank": "Ninja", "program": "Ninjas", "events": ["Sparring", "Weapons"], "blackBelt": false, "assignedDivs": {"Weapons": "Ninjas", "Sparring": "Ninjas"}},
+  {"name": "Alexander Commet", "age": 8, "dob": "07/11/2017", "rank": "Advanced", "program": "MC", "events": ["Padded Sword Fighting", "Weapons"], "blackBelt": false, "assignedDivs": {"Weapons": "MC 8-9 year olds", "Padded Sword Fighting": "7-8 year olds"}},
+  {"name": "Liam Commet", "age": 8, "dob": "07/11/2017", "rank": "Advanced", "program": "MC", "events": ["Forms", "Padded Sword Fighting", "Weapons"], "blackBelt": false, "assignedDivs": {"Weapons": "MC 8-9 year olds", "Forms": "Advanced 8u", "Padded Sword Fighting": "7-8 year olds"}},
+  {"name": "Wendalino (Wic) Cudanes", "age": 10, "dob": "11/06/2015", "rank": "Advanced", "program": "MC", "events": ["Forms", "Padded Sword Fighting", "Sparring", "Weapons"], "blackBelt": false, "assignedDivs": {"Weapons": "MC 10-13 year olds", "Forms": "Advanced 10-11 year olds", "Sparring": "9-10 MC", "Padded Sword Fighting": "9-11 year olds"}},
+  {"name": "Tommy Cuffe", "age": 11, "dob": "07/29/2014", "rank": "Advanced", "program": "MC", "events": ["Sparring", "Weapons"], "blackBelt": false, "assignedDivs": {"Weapons": "MC 10-13 year olds", "Sparring": "11-13 MC"}},
+  {"name": "Anthony Cunningham", "age": 6, "dob": "03/23/2020", "rank": "Ninja", "program": "Ninjas", "events": ["Forms", "Sparring", "Weapons"], "blackBelt": false, "assignedDivs": {"Weapons": "Ninjas", "Forms": "Ninjas", "Sparring": "Ninjas"}},
+  {"name": "Ryker Curtice", "age": 6, "dob": "10/27/2019", "rank": "Beginner", "program": "BBC", "events": ["Padded Sword Fighting", "Sparring", "Beginner Challenge"], "blackBelt": false, "assignedDivs": {"Sparring": "6 BBC", "Padded Sword Fighting": "5-6 year olds", "Beginner Challenge": "2026-05-06"}},
+  {"name": "Michaela DeMars", "age": 11, "dob": "07/22/2014", "rank": "Advanced", "program": "MC", "events": ["Forms", "Sparring", "Weapons"], "blackBelt": false, "assignedDivs": {"Weapons": "MC 10-13 year olds", "Forms": "Advanced 10-11 year olds", "Sparring": "11-13 MC"}},
+  {"name": "Charlotte Fencl", "age": 6, "dob": "07/23/2019", "rank": "Beginner", "program": "Basic", "events": ["Padded Sword Fighting"], "blackBelt": false, "assignedDivs": {"Padded Sword Fighting": "5-6 year olds"}},
+  {"name": "Gianluca André Carcamo flores", "age": 8, "dob": "03/20/2018", "rank": "White Belt", "program": "Basic", "events": ["Beginner Challenge"], "blackBelt": false, "assignedDivs": {"Beginner Challenge": "2026-08-10"}},
+  {"name": "Peter Froelich", "age": 4, "dob": "01/05/2022", "rank": "Dragons", "program": "Dragons", "events": ["Forms"], "blackBelt": false, "assignedDivs": {"Forms": "Dragons"}},
+  {"name": "Erin Gillespie", "age": 8, "dob": "05/18/2017", "rank": "Beginner", "program": "Basic", "events": ["Forms", "Under-rank Musical"], "blackBelt": false, "assignedDivs": {"Forms": "7-8 INT", "Under-rank Musical": "UR Musical"}},
+  {"name": "Finn Harmon", "age": 12, "dob": "11/15/2013", "rank": "Black Belt", "program": "Black Belt", "events": ["Padded Sword Fighting", "Sparring", "Weapons"], "blackBelt": true, "assignedDivs": {"Weapons": "Black Belt 12-13 year olds", "Sparring": "12-15 Black Belt", "Padded Sword Fighting": "Black Belt"}},
+  {"name": "Kyle Harmon", "age": 50, "dob": "11/21/1975", "rank": "Intermediate", "program": "MC", "events": ["Sparring"], "blackBelt": false, "assignedDivs": {"Sparring": "Adult MC"}},
+  {"name": "Samir Huggins", "age": 7, "dob": "08/12/2018", "rank": "Intermediate", "program": "BBC", "events": ["Forms", "Padded Sword Fighting", "Weapons"], "blackBelt": false, "assignedDivs": {"Weapons": "BBC 5-7 year olds", "Forms": "7-8 INT", "Padded Sword Fighting": "7-8 year olds"}},
+  {"name": "Syonn Huggins", "age": 5, "dob": "04/14/2020", "rank": "Beginner", "program": "BBC", "events": ["Padded Sword Fighting", "Weapons", "Beginner Challenge"], "blackBelt": false, "assignedDivs": {"Weapons": "BBC 5-7 year olds", "Padded Sword Fighting": "5-6 year olds", "Beginner Challenge": "2026-05-06"}},
+  {"name": "Daris Kahric", "age": 8, "dob": "02/14/2018", "rank": "Intermediate", "program": "BBC", "events": ["Padded Sword Fighting", "Sparring", "Weapons"], "blackBelt": false, "assignedDivs": {"Weapons": "BBC 8-9 year olds", "Sparring": "7-8 BBC", "Padded Sword Fighting": "7-8 year olds"}},
+  {"name": "Ben Keri", "age": 6, "dob": "09/25/2019", "rank": "Beginner", "program": "BBC", "events": ["Padded Sword Fighting", "Sparring", "Weapons"], "blackBelt": false, "assignedDivs": {"Weapons": "BBC 5-7 year olds", "Sparring": "6 BBC", "Padded Sword Fighting": "5-6 year olds"}},
+  {"name": "Chandler Kronenberger", "age": 12, "dob": "", "rank": "Advanced", "program": "MC", "events": ["Sparring", "Padded Sword Fighting"], "blackBelt": false, "assignedDivs": {"Sparring": "11-13 MC", "Padded Sword Fighting": "9-11 year olds"}},
+  {"name": "Adalind Kuntze", "age": 6, "dob": "03/28/2020", "rank": "Beginner", "program": "BBC", "events": ["Padded Sword Fighting", "Sparring", "Beginner Challenge"], "blackBelt": false, "assignedDivs": {"Sparring": "6 BBC", "Padded Sword Fighting": "5-6 year olds", "Beginner Challenge": "2026-05-06"}},
+  {"name": "Gianna Latelle", "age": 9, "dob": "04/13/2016", "rank": "Advanced", "program": "MC", "events": ["Sparring", "Under-rank Musical"], "blackBelt": false, "assignedDivs": {"Sparring": "9-10 MC", "Under-rank Musical": "UR Musical"}},
+  {"name": "Grace Mamolella", "age": 17, "dob": "", "rank": "Black Belt", "program": "Black Belt", "events": ["BlackBelt Musical"], "blackBelt": true, "assignedDivs": {"BlackBelt Musical": "Black Belt Musical"}},
+  {"name": "Antonio Marin-Bunting", "age": 16, "dob": "06/04/2009", "rank": "Black Belt", "program": "Black Belt", "events": ["Weapons"], "blackBelt": true, "assignedDivs": {"Weapons": "Unassigned"}},
+  {"name": "Sean Mccarthy", "age": 10, "dob": "06/14/2015", "rank": "Beginner", "program": "Basic", "events": ["Beginner Challenge"], "blackBelt": false, "assignedDivs": {"Beginner Challenge": "2026-08-10"}},
+  {"name": "Mikey Miller", "age": 12, "dob": "04/04/2014", "rank": "Black Belt", "program": "Black Belt", "events": ["BlackBelt Musical", "Forms", "Padded Sword Fighting", "Sparring", "Weapons"], "blackBelt": true, "assignedDivs": {"Weapons": "Black Belt 12-13 year olds", "Forms": "12-13 Black Belt", "Sparring": "12-15 Black Belt", "Padded Sword Fighting": "Black Belt", "BlackBelt Musical": "Black Belt Musical"}},
+  {"name": "Elyena Muller", "age": 6, "dob": "2020-01-23", "rank": "White Belt", "program": "Basic", "events": ["Beginner Challenge"], "blackBelt": false, "assignedDivs": {"Beginner Challenge": "2026-05-06"}},
+  {"name": "Alexander Muller", "age": 9, "dob": "2017-10-26", "rank": "Beginner", "program": "Basic", "events": ["Under-rank Musical"], "blackBelt": false, "assignedDivs": {"Under-rank Musical": "UR Musical"}},
+  {"name": "Giovanni Muniz", "age": 8, "dob": "09/07/2017", "rank": "Intermediate", "program": "BBC", "events": ["Forms", "Padded Sword Fighting", "Sparring"], "blackBelt": false, "assignedDivs": {"Forms": "7-8 INT", "Sparring": "7-8 BBC", "Padded Sword Fighting": "7-8 year olds"}},
+  {"name": "Salma Padilla", "age": 4, "dob": "12/14/2021", "rank": "Dragons", "program": "Dragons", "events": ["Forms"], "blackBelt": false, "assignedDivs": {"Forms": "Dragons"}},
+  {"name": "Evelyn Perion", "age": 9, "dob": "04/23/2016", "rank": "Advanced", "program": "MC", "events": ["Sparring", "Weapons"], "blackBelt": false, "assignedDivs": {"Weapons": "MC 8-9 year olds", "Sparring": "9-10 MC"}},
+  {"name": "Emmett Perrotta", "age": 10, "dob": "01/11/2016", "rank": "Advanced", "program": "MC", "events": ["Forms"], "blackBelt": false, "assignedDivs": {"Forms": "Advanced 10-11 year olds"}},
+  {"name": "Axel Pike", "age": 8, "dob": "01/30/2018", "rank": "Intermediate", "program": "BBC", "events": ["Forms", "Padded Sword Fighting", "Sparring", "Weapons"], "blackBelt": false, "assignedDivs": {"Weapons": "BBC 8-9 year olds", "Forms": "7-8 INT", "Sparring": "7-8 BBC", "Padded Sword Fighting": "7-8 year olds"}},
+  {"name": "Austin Riley", "age": 9, "dob": "11/06/2016", "rank": "Beginner", "program": "Basic", "events": ["Beginner Challenge"], "blackBelt": false, "assignedDivs": {"Beginner Challenge": "2026-08-10"}},
+  {"name": "Lukas Rimkus", "age": 10, "dob": "07/09/2015", "rank": "Advanced", "program": "BBC", "events": ["Forms", "Padded Sword Fighting", "Sparring"], "blackBelt": false, "assignedDivs": {"Forms": "Advanced 10-11 year olds", "Sparring": "9-10 BBC", "Padded Sword Fighting": "9-11 year olds"}},
+  {"name": "Brayden Rudy", "age": 12, "dob": "07/14/2013", "rank": "Black Belt", "program": "Black Belt", "events": ["Forms", "Padded Sword Fighting", "Weapons"], "blackBelt": true, "assignedDivs": {"Weapons": "Black Belt 12-13 year olds", "Forms": "12-13 Black Belt", "Padded Sword Fighting": "Black Belt"}},
+  {"name": "Jose Salinas", "age": 9, "dob": "10/13/2016", "rank": "Intermediate", "program": "BBC", "events": ["Padded Sword Fighting", "Sparring", "Weapons"], "blackBelt": false, "assignedDivs": {"Weapons": "BBC 8-9 year olds", "Sparring": "9-10 BBC", "Padded Sword Fighting": "9-11 year olds"}},
+  {"name": "Young Samuel", "age": 4, "dob": "", "rank": "Dragons", "program": "Dragons", "events": ["Forms"], "blackBelt": false, "assignedDivs": {"Forms": "Dragons"}},
+  {"name": "Edward Scarleski", "age": 11, "dob": "12/08/2014", "rank": "Intermediate", "program": "BBC", "events": ["Padded Sword Fighting", "Weapons"], "blackBelt": false, "assignedDivs": {"Weapons": "BBC 10-11 year olds", "Padded Sword Fighting": "9-11 year olds"}},
+  {"name": "Hailey Serrano", "age": 6, "dob": "09/22/2019", "rank": "Beginner", "program": "Basic", "events": ["Forms", "Padded Sword Fighting", "Beginner Challenge"], "blackBelt": false, "assignedDivs": {"Forms": "7u Beginner", "Padded Sword Fighting": "5-6 year olds", "Beginner Challenge": "2026-05-06"}},
+  {"name": "Enzo Spacone", "age": 7, "dob": "08/28/2018", "rank": "Intermediate", "program": "BBC", "events": ["Forms", "Padded Sword Fighting", "Sparring", "Weapons"], "blackBelt": false, "assignedDivs": {"Weapons": "BBC 5-7 year olds", "Forms": "7-8 INT", "Sparring": "7-8 BBC", "Padded Sword Fighting": "7-8 year olds"}},
+  {"name": "Joey Tortorello", "age": 12, "dob": "05/01/2013", "rank": "Black Belt", "program": "Black Belt", "events": ["BlackBelt Musical", "Forms", "Padded Sword Fighting", "Weapons"], "blackBelt": true, "assignedDivs": {"Weapons": "Black Belt 12-13 year olds", "Forms": "12-13 Black Belt", "Padded Sword Fighting": "Black Belt", "BlackBelt Musical": "Black Belt Musical"}},
+  {"name": "Ryan Valenta", "age": 6, "dob": "10/21/2019", "rank": "Ninjas", "program": "Ninjas", "events": ["Forms", "Padded Sword Fighting", "Sparring", "Weapons"], "blackBelt": false, "assignedDivs": {"Weapons": "Ninjas", "Forms": "Ninjas", "Sparring": "Ninjas", "Padded Sword Fighting": "5-6 year olds"}},
+  {"name": "Sloane Walters", "age": 8, "dob": "03/29/2018", "rank": "Intermediate", "program": "Basic", "events": ["Padded Sword Fighting", "Under-rank Musical"], "blackBelt": false, "assignedDivs": {"Padded Sword Fighting": "7-8 year olds", "Under-rank Musical": "UR Musical"}},
+  {"name": "Arlington Ward", "age": 7, "dob": "01/26/2019", "rank": "Intermediate", "program": "BBC", "events": ["Padded Sword Fighting", "Under-rank Musical", "Weapons"], "blackBelt": false, "assignedDivs": {"Weapons": "BBC 5-7 year olds", "Padded Sword Fighting": "7-8 year olds", "Under-rank Musical": "UR Musical"}},
+  {"name": "Lucas Welburn", "age": 8, "dob": "05/08/2017", "rank": "Intermediate", "program": "BBC", "events": ["Forms", "Padded Sword Fighting", "Weapons"], "blackBelt": false, "assignedDivs": {"Weapons": "BBC 8-9 year olds", "Forms": "7-8 INT", "Padded Sword Fighting": "7-8 year olds"}},
+  {"name": "Iris Wiskow", "age": 10, "dob": "10/04/2015", "rank": "Advanced", "program": "MC", "events": ["Forms", "Weapons"], "blackBelt": false, "assignedDivs": {"Weapons": "MC 10-13 year olds", "Forms": "Advanced 10-11 year olds"}},
+  {"name": "Rob Wiskow", "age": 46, "dob": "07/21/1979", "rank": "Advanced", "program": "MC", "events": ["Forms", "Sparring"], "blackBelt": false, "assignedDivs": {"Forms": "Int/Adv Teen & Adults", "Sparring": "Adult MC"}},
+  {"name": "Daphne Wollak", "age": 8, "dob": "10/24/2017", "rank": "Advanced", "program": "MC", "events": ["Forms", "Under-rank Musical", "Weapons"], "blackBelt": false, "assignedDivs": {"Weapons": "MC 8-9 year olds", "Forms": "Advanced 8u", "Under-rank Musical": "UR Musical"}},
+  {"name": "Amber Woods", "age": 41, "dob": "10/26/1984", "rank": "Black Belt", "program": "Black Belt", "events": ["BlackBelt Musical", "Padded Sword Fighting", "Weapons"], "blackBelt": true, "assignedDivs": {"Weapons": "Black Belt Teen and Adult", "Padded Sword Fighting": "Black Belt", "BlackBelt Musical": "Black Belt Musical"}},
+  {"name": "Josie Woods", "age": 15, "dob": "12/25/2010", "rank": "Black Belt", "program": "Black Belt", "events": ["BlackBelt Musical", "Padded Sword Fighting", "Sparring", "Weapons"], "blackBelt": true, "assignedDivs": {"Weapons": "Black Belt Teen and Adult", "Sparring": "12-15 Black Belt", "Padded Sword Fighting": "Black Belt", "BlackBelt Musical": "Black Belt Musical"}},
+  {"name": "Penelope Woods", "age": 12, "dob": "04/04/2014", "rank": "Black Belt", "program": "Black Belt", "events": ["BlackBelt Musical", "Forms", "Weapons"], "blackBelt": true, "assignedDivs": {"Weapons": "Black Belt 12-13 year olds", "Forms": "12-13 Black Belt", "BlackBelt Musical": "Black Belt Musical"}},
+  {"name": "Kai Young", "age": 10, "dob": "04/25/2015", "rank": "Beginner", "program": "BBC", "events": ["Under-rank Musical"], "blackBelt": false, "assignedDivs": {"Under-rank Musical": "UR Musical"}},
+];
+
+// Return a fresh copy of PRESET_ROSTER with new unique ids
+function clonePresetRoster(){
+  return PRESET_ROSTER.map(c=>({...c, id:uid(), events:[...c.events], assignedDivs:{...c.assignedDivs}}));
+}
+
+// Time estimate (min, max) in minutes for a division with N competitors.
+// 3-5 minutes per person.
+const MINUTES_PER_COMP_MIN = 3;
+const MINUTES_PER_COMP_MAX = 5;
+const AVG_MIN_PER_COMP = 4;
+const NUM_RINGS = 4;
+// Anchor start times (minutes from midnight)
+const BB_BLOCK_START  = 10*60;        // 10:00 AM
+const NONBB_BLOCK_START = 10*60 + 45; // 10:45 AM
+function estimateMinutes(n){
+  return {min: n*MINUTES_PER_COMP_MIN, max: n*MINUTES_PER_COMP_MAX};
+}
+function formatEstimate(n){
+  if(!n) return "";
+  const e=estimateMinutes(n);
+  return `~${e.min}-${e.max} min`;
+}
+function formatClock(minFromMidnight){
+  let h = Math.floor(minFromMidnight/60);
+  const m = minFromMidnight%60;
+  const ampm = h>=12 ? "PM" : "AM";
+  h = h%12; if(h===0) h = 12;
+  return `${h}:${String(m).padStart(2,'0')} ${ampm}`;
+}
+
+
+// ── Tournament Schedule ─────────────────────────────────────────────────────
+// Defines the ordered stages of the tournament. Each stage matches competitors
+// by attributes; divisions for the stage are derived from current comps + mode.
+function isDragonOrNinja(c){
+  const p=(c.program||"").toLowerCase(), r=(c.rank||"").toLowerCase();
+  return p==="dragons"||p==="ninjas"||r.startsWith("dragon")||r.startsWith("ninja");
+}
+const TOURNAMENT_SCHEDULE = [
+  // Black Belt block
+  {name:"Black Belt Musical",            event:"BlackBelt Musical",     matches:c=>c.blackBelt},
+  {name:"Black Belt Weapons",            event:"Weapons",               matches:c=>c.blackBelt},
+  {name:"Black Belt Forms",              event:"Forms",                 matches:c=>c.blackBelt},
+  {name:"Black Belt Sparring",           event:"Sparring",              matches:c=>c.blackBelt},
+  {name:"Black Belt Grand Championship", grandChampCats:["bbForms","bbWeapons"]},
+  // Under-rank block
+  {name:"Dragons",                       matches:c=>isDragonOrNinja(c) && ((c.program||"").toLowerCase()==="dragons"||(c.rank||"").toLowerCase().startsWith("dragon"))},
+  {name:"Ninjas",                        matches:c=>isDragonOrNinja(c) && ((c.program||"").toLowerCase()==="ninjas"||(c.rank||"").toLowerCase().startsWith("ninja"))},
+  {name:"Under-rank Musical",            event:"Under-rank Musical",    matches:c=>!c.blackBelt && !isDragonOrNinja(c)},
+  {name:"White Belt Challenge",          event:"Beginner Challenge",    matches:c=>!c.blackBelt && !isDragonOrNinja(c)},
+  {name:"Under-rank Weapons",            event:"Weapons",               matches:c=>!c.blackBelt && !isDragonOrNinja(c)},
+  {name:"Under-rank Forms",              event:"Forms",                 matches:c=>!c.blackBelt && !isDragonOrNinja(c)},
+  {name:"Under-rank Sparring",           event:"Sparring",              matches:c=>!c.blackBelt && !isDragonOrNinja(c)},
+  {name:"Padded Sword Fighting",         event:"Padded Sword Fighting", matches:c=>!c.blackBelt},
+  {name:"Under-rank Grand Championship", grandChampCats:["nbForms","nbWeapons"]},
+];
+
+function uid(){ return Math.random().toString(36).slice(2,9); }
+function shuffle(arr){ const a=[...arr]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function getAgeGroup(age){ return AGE_GROUPS.find(g=>age>=g.min&&age<=g.max)||AGE_GROUPS[4]; }
+function calcAge(dob){ const d=new Date(dob),now=new Date(); let a=now.getFullYear()-d.getFullYear(); if(now<new Date(now.getFullYear(),d.getMonth(),d.getDate())) a--; return a; }
+// divGroupMode: "rank", "program", or "imported"; overrides: optional {compId_event: targetDivKey}
+function divKey(comp,event,groupMode,overrides){
+  const overrideKey = `${comp.id}_${event}`;
+  if(overrides && overrides[overrideKey]) return overrides[overrideKey];
+  if(groupMode==="imported"){
+    const assigned = (comp.assignedDivs||{})[event];
+    if(assigned) return `${assigned} · ${event}`;
+    // Fall back to rank-based for comps without an assigned division
+    const ageLabel = getAgeGroup(comp.age).label;
+    return `${comp.rank||"Unknown"} · ${ageLabel} · ${event}`;
+  }
+  const ageLabel = getAgeGroup(comp.age).label;
+  const groupLabel = groupMode==="program" ? (comp.program||"Unknown") : (comp.rank||"Unknown");
+  return `${groupLabel} · ${ageLabel} · ${event}`;
+}
+
+// ── CSV parser ───────────────────────────────────────────────────────────────
+function parseCSV(text){
+  // Handle multiline fields (quoted fields with newlines)
+  const rows=[];
+  let cur=[], field="", inQ=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(inQ){
+      if(c==='"'&&text[i+1]==='"'){ field+='"'; i++; }
+      else if(c==='"') inQ=false;
+      else field+=c;
+    } else {
+      if(c==='"') inQ=true;
+      else if(c===','){ cur.push(field); field=""; }
+      else if(c==='\n'||c==='\r'){ if(field||cur.length){ cur.push(field); rows.push(cur); } cur=[]; field=""; if(c==='\r'&&text[i+1]==='\n') i++; }
+      else field+=c;
+    }
+  }
+  if(field||cur.length){ cur.push(field); rows.push(cur); }
+  return rows;
+}
+
+function importCSV(text){
+  const rows=parseCSV(text);
+  if(rows.length<2) return [];
+
+  // Detect format: roster vs registration export
+  // Roster has header row starting with "#,Last Name,First Name,..."
+  // It may have title rows before the header
+  let hdrIdx = -1;
+  for(let i=0;i<Math.min(rows.length,10);i++){
+    const r=rows[i].map(h=>h.trim());
+    if(r.includes("Last Name") && r.includes("First Name")){ hdrIdx=i; break; }
+    if(r.includes("firstName") && r.includes("lastName")){ hdrIdx=i; break; }
+  }
+  if(hdrIdx<0) return [];
+  const hdr=rows[hdrIdx].map(h=>h.trim());
+
+  // --- Roster format (from Sky Games Roster spreadsheet) ---
+  const iLastR=hdr.indexOf("Last Name"), iFirstR=hdr.indexOf("First Name");
+  if(iLastR>=0 && iFirstR>=0){
+    const iDob=hdr.indexOf("Date of Birth"), iAge=hdr.indexOf("Age");
+    const iRank=hdr.indexOf("Belt Rank"), iProg=hdr.indexOf("Program");
+    const iEvents=hdr.indexOf("Events Entered"), iBeltChallenge=hdr.indexOf("Belt Challenge");
+    const result=[];
+    for(let r=hdrIdx+1;r<rows.length;r++){
+      const row=rows[r];
+      const first=(row[iFirstR]||"").trim();
+      const last=(row[iLastR]||"").trim();
+      if(!first&&!last) continue;
+      const dob=iDob>=0?(row[iDob]||"").trim():"";
+      const age=iAge>=0?parseInt(row[iAge]):dob?calcAge(dob):0;
+      if(!age) continue;
+      const rank=(iRank>=0?(row[iRank]||"").trim():"");
+      const program=(iProg>=0?(row[iProg]||"").trim():"");
+      const evRaw=(iEvents>=0?(row[iEvents]||"").trim():"");
+      const beltChallenge=(iBeltChallenge>=0?(row[iBeltChallenge]||"").trim().toLowerCase()==="yes":false);
+      // Parse events (comma-separated within the field)
+      let events=evRaw.split(",").map(e=>e.trim()).filter(Boolean);
+      // Normalize event names
+      events=events.map(e=>{
+        if(e.match(/sword figh/i)) return "Padded Sword Fighting";
+        if(e==="White/Orange Division") return "Beginner Challenge";
+        return e;
+      });
+      const blackBelt=rank.toLowerCase().includes("black belt")||events.includes("BlackBelt Musical");
+      result.push({id:uid(), name:`${first} ${last}`.trim(), age, dob, events, blackBelt, rank, program, beltChallenge});
+    }
+    return result;
+  }
+
+  // --- Registration export format (old format) ---
+  const iFirst=hdr.indexOf("firstName"), iLast=hdr.indexOf("lastName");
+  const iDob=hdr.indexOf("dob"), iOpt=hdr.indexOf("Option1"), iContact=hdr.indexOf("contactID");
+  if(iFirst<0||iLast<0||iDob<0||iOpt<0) return [];
+
+  const people={};
+  for(let r=hdrIdx+1;r<rows.length;r++){
+    const row=rows[r];
+    const event=(row[iOpt]||"").trim();
+    if(!event) continue;
+    const cid=row[iContact]||"";
+    const first=(row[iFirst]||"").trim();
+    const last=(row[iLast]||"").trim();
+    const dob=(row[iDob]||"").trim();
+    const key=cid||`${first}_${last}_${dob}`;
+    let normEvent=event;
+    if(event.match(/sword figh/i)) normEvent="Padded Sword Fighting";
+    if(!people[key]) people[key]={name:`${first} ${last}`.trim(), dob, age:calcAge(dob), events:new Set(), blackBelt:false, rank:"", program:""};
+    people[key].events.add(normEvent);
+    if(normEvent==="BlackBelt Musical") people[key].blackBelt=true;
+  }
+  return Object.values(people).map(p=>({id:uid(), name:p.name, age:p.age, dob:p.dob, events:[...p.events], blackBelt:p.blackBelt, rank:p.rank, program:p.program}));
+}
+
+// ── XLSX Division Import ────────────────────────────────────────────────────
+// Reads a workbook with a Master Roster sheet + per-event sheets that have
+// a "Division" column. Returns competitors with pre-assigned divisions.
+function importXLSX(wb){
+  const sheetNames = wb.SheetNames;
+
+  // Find the Master Roster sheet (contains header row "Last Name","First Name","Age","Belt Rank","Program","Events Entered")
+  let masterSheet = null;
+  for(const sn of sheetNames){
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:""});
+    const hdrRow = rows.find(r=>Array.isArray(r)&&r.includes("Last Name")&&r.includes("First Name"));
+    if(hdrRow){
+      masterSheet = {name:sn, rows};
+      break;
+    }
+  }
+  if(!masterSheet) return [];
+
+  // Parse master roster
+  const rows = masterSheet.rows;
+  const hdrIdx = rows.findIndex(r=>Array.isArray(r)&&r.includes("Last Name")&&r.includes("First Name"));
+  const hdr = rows[hdrIdx].map(h=>(h||"").toString().trim());
+  const iLast=hdr.indexOf("Last Name"), iFirst=hdr.indexOf("First Name");
+  const iDob=hdr.indexOf("Date of Birth"), iAge=hdr.indexOf("Age");
+  const iRank=hdr.indexOf("Belt Rank"), iProg=hdr.indexOf("Program");
+  const iEvents=hdr.indexOf("Events Entered");
+
+  const comps=[];
+  const byName={}; // nameKey → comp object (for matching with event sheets)
+  for(let r=hdrIdx+1;r<rows.length;r++){
+    const row=rows[r]||[];
+    const first=(row[iFirst]||"").toString().trim();
+    const last=(row[iLast]||"").toString().trim();
+    if(!first&&!last) continue;
+    const dob=iDob>=0?(row[iDob]||"").toString().trim():"";
+    const age=iAge>=0?parseInt(row[iAge]):(dob?calcAge(dob):0);
+    if(!age) continue;
+    const rank=(iRank>=0?(row[iRank]||"").toString().trim():"");
+    const program=(iProg>=0?(row[iProg]||"").toString().trim():"");
+    const evRaw=(iEvents>=0?(row[iEvents]||"").toString().trim():"");
+    let events=evRaw.split(",").map(e=>e.trim()).filter(Boolean);
+    events=events.map(e=>{
+      if(e.match(/sword figh/i)) return "Padded Sword Fighting";
+      if(e==="White/Orange Division") return "Forms";
+      return e;
+    });
+    const blackBelt=rank.toLowerCase().includes("black belt")||events.includes("BlackBelt Musical");
+    const comp={id:uid(), name:`${first} ${last}`.trim(), age, dob, events, blackBelt, rank, program, assignedDivs:{}};
+    comps.push(comp);
+    byName[`${first.toLowerCase()}_${last.toLowerCase()}`]=comp;
+  }
+
+  // Map event sheet names to canonical event names
+  const eventSheetMap = {
+    "Forms":"Forms",
+    "Weapons":"Weapons",
+    "Sparring":"Sparring",
+    "Padded Sword Fighting":"Padded Sword Fighting",
+    "Under-rank Musical":"Under-rank Musical",
+    "BlackBelt Musical":"BlackBelt Musical",
+    "Beginner Challenge":"Beginner Challenge",
+  };
+
+  // Stringify division cell (could be a string, number, or Date)
+  function divCellToString(v){
+    if(v==null) return "";
+    if(v instanceof Date) return v.toISOString().slice(0,10);
+    if(typeof v==="number"){
+      // Excel serial date? Unlikely for a division label, but safe-guard
+      return String(v);
+    }
+    return String(v).trim();
+  }
+
+  // Parse each event sheet to extract assigned divisions.
+  // Supports two formats:
+  //   (a) Old "wide" format: header row contains "Division" (or "Place") column
+  //   (b) New "clean" format: divisions are section headers (single-value rows)
+  //       above a repeating "# Last Name First Name..." header, with no Division column
+  for(const sn of sheetNames){
+    const canonical = Object.keys(eventSheetMap).find(k=>sn.toLowerCase().trim()===k.toLowerCase());
+    if(!canonical) continue;
+    const sheet = wb.Sheets[sn];
+    const srows = XLSX.utils.sheet_to_json(sheet,{header:1,defval:""});
+    // Find first header row
+    const firstHdrIdx = srows.findIndex(r=>Array.isArray(r)&&r.includes("Last Name")&&r.includes("First Name"));
+    if(firstHdrIdx<0) continue;
+    const firstHdr = srows[firstHdrIdx].map(h=>(h||"").toString().trim());
+    const hasDivCol = firstHdr.includes("Division") || firstHdr.includes("Place");
+
+    if(hasDivCol){
+      // --- Format (a): wide Division column ---
+      const eiLast=firstHdr.indexOf("Last Name"), eiFirst=firstHdr.indexOf("First Name");
+      let eiDiv=firstHdr.indexOf("Division"); if(eiDiv<0) eiDiv=firstHdr.indexOf("Place");
+      for(let r=firstHdrIdx+1;r<srows.length;r++){
+        const row=srows[r]||[];
+        const first=(row[eiFirst]||"").toString().trim();
+        const last=(row[eiLast]||"").toString().trim();
+        const div=divCellToString(row[eiDiv]);
+        if(!first&&!last) continue;
+        if(!div) continue;
+        const key=`${first.toLowerCase()}_${last.toLowerCase()}`;
+        let comp=byName[key];
+        if(!comp){
+          const rankCell=firstHdr.indexOf("Belt Rank")>=0?(row[firstHdr.indexOf("Belt Rank")]||"").toString().trim():"";
+          const progCell=firstHdr.indexOf("Program")>=0?(row[firstHdr.indexOf("Program")]||"").toString().trim():"";
+          const ageCell=firstHdr.indexOf("Age")>=0?parseInt(row[firstHdr.indexOf("Age")]):0;
+          if(!ageCell) continue;
+          comp={id:uid(), name:`${first} ${last}`.trim(), age:ageCell, dob:"", events:[canonical], blackBelt:rankCell.toLowerCase().includes("black belt"), rank:rankCell, program:progCell, assignedDivs:{}};
+          comps.push(comp);
+          byName[key]=comp;
+        }
+        if(!comp.events.includes(canonical)) comp.events.push(canonical);
+        comp.assignedDivs[canonical]=div;
+      }
+    } else {
+      // --- Format (b): section-header clean format ---
+      // Walk through all rows. Track the current "division" based on single-value section header rows.
+      // Skip repeating header rows ("# Last Name First Name...").
+      let currentDiv=null;
+      for(let r=0;r<srows.length;r++){
+        const row=srows[r]||[];
+        const vals=row.map(v=>(v==null?"":(v instanceof Date?v.toISOString().slice(0,10):String(v).trim())));
+        const nonEmpty=vals.filter(v=>v);
+        // Skip title lines
+        if(nonEmpty.length===1 && (nonEmpty[0].includes("Sky Games")||nonEmpty[0].includes("Participants"))) continue;
+        // Skip repeating header lines
+        if(vals[0]==="#" && vals.includes("Last Name")) continue;
+        // Section header = single non-empty cell (column 0)
+        if(nonEmpty.length===1 && vals[0]){
+          // Use raw cell value in case it's a Date
+          const raw = row[0];
+          currentDiv = divCellToString(raw);
+          continue;
+        }
+        // Otherwise, this is a competitor row (if we have a currentDiv)
+        if(!currentDiv) continue;
+        // Expected columns: # Last Name First Name DOB Age Belt Rank Program
+        const last=vals[1]||""; const first=vals[2]||"";
+        if(!first && !last) continue;
+        const key=`${first.toLowerCase()}_${last.toLowerCase()}`;
+        let comp=byName[key];
+        if(!comp){
+          const age=parseInt(vals[4])||0;
+          if(!age) continue;
+          const rank=vals[5]||""; const prog=vals[6]||"";
+          const dob=vals[3]||"";
+          comp={id:uid(), name:`${first} ${last}`.trim(), age, dob, events:[canonical], blackBelt:rank.toLowerCase().includes("black belt"), rank, program:prog, assignedDivs:{}};
+          comps.push(comp);
+          byName[key]=comp;
+        }
+        if(!comp.events.includes(canonical)) comp.events.push(canonical);
+        comp.assignedDivs[canonical]=currentDiv;
+      }
+    }
+  }
+
+  return comps;
+}
+
+function nextPow2(n){
+  let p=1; while(p<n) p*=2; return p;
+}
+function buildBracket(comps){
+  const size = nextPow2(Math.max(comps.length,2));
+  const seeded = [...comps];
+  while(seeded.length<size) seeded.push(null);
+  const rounds = [[]];
+  for(let i=0;i<size;i+=2) rounds[0].push([seeded[i],seeded[i+1]]);
+  let cur = rounds[0].length;
+  while(cur>1){ cur=cur/2; rounds.push(Array.from({length:cur},()=>null)); }
+  return rounds;
+}
+
+// ── demo data (empty — use CSV import or add manually) ──────────────────────
+
+function initRings(){
+  const d={};
+  for(let r=1;r<=4;r++) d[r]={mode:"kata",division:"",kataOrder:[],kataScores:{},bracketRounds:[],bracketPts:{},bracketWinners:{},swordRounds:[],swordPts:{},swordWinners:{},bcScores:{},completedDivs:{}};
+  return d;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// LOBBY (room code create / join)
+// ═══════════════════════════════════════════════════════════════════════
+function Lobby({onJoin}){
+  const [joinCode,setJoinCode] = useState("");
+  const [error,setError]       = useState("");
+  const newCode = useRef(generateRoomCode());
+
+  function handleCreate(){
+    onJoin(newCode.current);
+  }
+  function handleJoin(){
+    const code = joinCode.trim().toUpperCase();
+    if(code.length<3){ setError("Enter a valid room code"); return; }
+    setError("");
+    onJoin(code);
+  }
+
+  if(!firebaseReady) return(
+    <div className="lobby">
+      <div className="lobby-title">⚔ SKY GAMES</div>
+      <div className="lobby-sub">Sky Centers</div>
+      <div className="lobby-card">
+        <h3>Firebase Not Configured</h3>
+        <p style={{color:"var(--muted)",fontSize:".85rem",lineHeight:1.6,marginBottom:14}}>
+          To enable multi-device sync, set up Firebase:
+        </p>
+        <div style={{textAlign:"left",color:"var(--muted)",fontSize:".82rem",lineHeight:1.8}}>
+          1. Go to console.firebase.google.com<br/>
+          2. Create a free project<br/>
+          3. Realtime Database → Create → Test mode<br/>
+          4. Project Settings → Add web app<br/>
+          5. Paste config into FIREBASE_CONFIG in index.html
+        </div>
+        <div style={{marginTop:20}}>
+          <button className="btn btn-primary" onClick={()=>onJoin(null)}>Continue Offline</button>
+        </div>
+      </div>
+    </div>
+  );
+
+  return(
+    <div className="lobby">
+      <div className="lobby-title">⚔ SKY GAMES</div>
+      <div className="lobby-sub">Sky Centers</div>
+      <div className="lobby-card">
+        <h3>Create Tournament</h3>
+        <p style={{color:"var(--muted)",fontSize:".82rem",marginBottom:8}}>Share this code with other devices</p>
+        <div className="lobby-code">{newCode.current}</div>
+        <div><button className="btn btn-primary" style={{width:"100%"}} onClick={handleCreate}>Create Room</button></div>
+        <div className="lobby-or">— or join existing —</div>
+        <h3>Join Tournament</h3>
+        <div className="form-row" style={{gap:8}}>
+          <input className="lobby-input" value={joinCode} onChange={e=>setJoinCode(e.target.value.toUpperCase())}
+            placeholder="ENTER CODE" maxLength={6} onKeyDown={e=>e.key==="Enter"&&handleJoin()}/>
+          <button className="btn btn-primary" onClick={handleJoin}>Join</button>
+        </div>
+        {error && <div style={{color:"var(--red)",fontSize:".82rem",marginTop:8}}>{error}</div>}
+      </div>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// APP
+// ═══════════════════════════════════════════════════════════════════════
+function App(){
+  const [roomCode,setRoomCode] = useState(null);
+  const [joined,setJoined]     = useState(false);
+  const [view,setView]         = useState("setup");
+  const [comps,setComps]       = useState(()=>{
+    try{
+      const s=localStorage.getItem("sg_comps");
+      if(s) return JSON.parse(s);
+      // First run: auto-load preset roster
+      return clonePresetRoster();
+    }catch(e){ return clonePresetRoster(); }
+  });
+  const [rings,setRings]       = useState(()=>{
+    try{ const s=localStorage.getItem("sg_rings"); return s?JSON.parse(s):initRings(); }catch(e){ return initRings(); }
+  });
+  const [activeRing,setActiveRing] = useState(1);
+  const [divGroupMode,setDivGroupMode] = useState(()=>{
+    try{ return localStorage.getItem("sg_divGroupMode")||"imported"; }catch(e){ return "imported"; }
+  });
+  const [divOverrides,setDivOverrides] = useState(()=>{
+    try{ const s=localStorage.getItem("sg_divOverrides"); return s?JSON.parse(s):{}; }catch(e){ return {}; }
+  });
+  const [grandChamp,setGrandChamp] = useState(()=>{
+    try{ const s=localStorage.getItem("sg_grandChamp"); return s?JSON.parse(s):{nbForms:{scores:{}},nbWeapons:{scores:{}},bbForms:{scores:{}},bbWeapons:{scores:{}}}; }catch(e){ return {nbForms:{scores:{}},nbWeapons:{scores:{}},bbForms:{scores:{}},bbWeapons:{scores:{}}}; }
+  });
+  const [connected,setConnected]   = useState(false);
+
+  // Ref to track whether a state update came from Firebase (to avoid echo writes)
+  const fromFirebase = useRef(false);
+
+  function handleJoinRoom(code){
+    setRoomCode(code);
+    setJoined(true);
+    if(code && firebaseReady){
+      // Load existing data if any, then start listening
+      const roomRef = db.ref(`tournaments/${code}`);
+      roomRef.child("comps").once("value", snap => {
+        if(snap.exists()){
+          fromFirebase.current = true;
+          setComps(snap.val());
+        }
+      });
+      roomRef.child("rings").once("value", snap => {
+        if(snap.exists()){
+          fromFirebase.current = true;
+          setRings(snap.val());
+        }
+      });
+    }
+  }
+
+  // Firebase listeners
+  useEffect(()=>{
+    if(!roomCode || !firebaseReady) return;
+    const roomRef = db.ref(`tournaments/${roomCode}`);
+
+    const compsRef = roomRef.child("comps");
+    const ringsRef = roomRef.child("rings");
+
+    const compsHandler = compsRef.on("value", snap => {
+      if(snap.exists()){
+        fromFirebase.current = true;
+        setComps(snap.val());
+      }
+    });
+    const ringsHandler = ringsRef.on("value", snap => {
+      if(snap.exists()){
+        fromFirebase.current = true;
+        setRings(snap.val());
+      }
+    });
+
+    // Connection status
+    const connRef = db.ref(".info/connected");
+    const connHandler = connRef.on("value", snap => {
+      setConnected(!!snap.val());
+    });
+
+    return () => {
+      compsRef.off("value", compsHandler);
+      ringsRef.off("value", ringsHandler);
+      connRef.off("value", connHandler);
+    };
+  },[roomCode]);
+
+  // Write comps to Firebase when they change locally
+  useEffect(()=>{
+    if(fromFirebase.current){ fromFirebase.current = false; return; }
+    if(!roomCode || !firebaseReady || !joined) return;
+    db.ref(`tournaments/${roomCode}/comps`).set(comps);
+  },[comps]);
+
+  // Write rings to Firebase when they change locally
+  useEffect(()=>{
+    if(fromFirebase.current){ fromFirebase.current = false; return; }
+    if(!roomCode || !firebaseReady || !joined) return;
+    db.ref(`tournaments/${roomCode}/rings`).set(rings);
+  },[rings]);
+
+  // Save to localStorage
+  useEffect(()=>{ try{ localStorage.setItem("sg_comps",JSON.stringify(comps)); }catch(e){} },[comps]);
+  useEffect(()=>{ try{ localStorage.setItem("sg_rings",JSON.stringify(rings)); }catch(e){} },[rings]);
+  useEffect(()=>{ try{ localStorage.setItem("sg_divGroupMode",divGroupMode); }catch(e){} },[divGroupMode]);
+  useEffect(()=>{ try{ localStorage.setItem("sg_divOverrides",JSON.stringify(divOverrides)); }catch(e){} },[divOverrides]);
+  useEffect(()=>{ try{ localStorage.setItem("sg_grandChamp",JSON.stringify(grandChamp)); }catch(e){} },[grandChamp]);
+
+  function resetAll(){
+    setComps([]);
+    setRings(initRings());
+    setDivOverrides({});
+    setGrandChamp({nbForms:{scores:{}},nbWeapons:{scores:{}},bbForms:{scores:{}},bbWeapons:{scores:{}}});
+    localStorage.removeItem("sg_comps");
+    localStorage.removeItem("sg_rings");
+    localStorage.removeItem("sg_divOverrides");
+    localStorage.removeItem("sg_grandChamp");
+  }
+
+  function loadPreset(){
+    setComps(clonePresetRoster());
+    setDivGroupMode("imported");
+  }
+
+  function patchRing(r,patch){
+    setRings(prev=>({...prev,[r]:{...prev[r],...patch}}));
+  }
+
+  if(!joined) return <Lobby onJoin={handleJoinRoom}/>;
+
+  return (
+    <>
+      <nav className="nav">
+        <span className="nav-logo">⚔ SKY GAMES</span>
+        {roomCode && <span className="room-code-badge">{roomCode}</span>}
+        {roomCode && firebaseReady && (
+          <span className="conn-badge">
+            <span className={`conn-dot ${connected?"on":"off"}`}/>
+            {connected?"Synced":"Offline"}
+          </span>
+        )}
+        {["setup","schedule","ring","tv"].map(v=>(
+          <button key={v} className={`nav-btn${view===v?" active":""}`} onClick={()=>setView(v)}>
+            {v==="setup"?"🥋 Setup":v==="schedule"?"📅 Schedule":v==="ring"?"🎯 Ring Scoring":"📺 TV Display"}
+          </button>
+        ))}
+      </nav>
+      {view==="setup"    && <SetupPage    comps={comps} setComps={setComps} onReset={resetAll} onLoadPreset={loadPreset} divGroupMode={divGroupMode} setDivGroupMode={setDivGroupMode} divOverrides={divOverrides} setDivOverrides={setDivOverrides}/>}
+      {view==="schedule" && <SchedulePage comps={comps} rings={rings} patchRing={patchRing} activeRing={activeRing} setActiveRing={setActiveRing} divGroupMode={divGroupMode} divOverrides={divOverrides} grandChamp={grandChamp} setGrandChamp={setGrandChamp} setView={setView}/>}
+      {view==="ring"     && <RingPage     comps={comps} rings={rings} patchRing={patchRing} activeRing={activeRing} setActiveRing={setActiveRing} divGroupMode={divGroupMode} divOverrides={divOverrides} grandChamp={grandChamp} setGrandChamp={setGrandChamp} setView={setView}/>}
+      {view==="tv"       && <TVPage       comps={comps} rings={rings} divGroupMode={divGroupMode} divOverrides={divOverrides}/>}
+    </>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// SETUP
+// ═══════════════════════════════════════════════════════════════════════
+function SetupPage({comps,setComps,onReset,onLoadPreset,divGroupMode,setDivGroupMode,divOverrides,setDivOverrides}){
+  const [name,setName]=useState("");
+  const [age,setAge]=useState("");
+  const [rank,setRank]=useState("");
+  const [program,setProgram]=useState("");
+  const [selEvents,setSelEvents]=useState([]);
+  const [isBB,setIsBB]=useState(false);
+  const fileRef=useRef(null);
+  const RANKS=["White Belt","Beginner","Intermediate","Advanced","Black Belt","Ninja","Dragons"];
+  const PROGRAMS=["Basic","BBC","MC","Black Belt","Ninjas","Dragons"];
+
+  function toggleEvent(e){
+    setSelEvents(prev=>prev.includes(e)?prev.filter(x=>x!==e):[...prev,e]);
+  }
+  function add(){
+    if(!name.trim()||!age||!selEvents.length) return;
+    const bb=isBB||(rank==="Black Belt");
+    setComps(p=>[...p,{id:uid(),name:name.trim(),age:+age,events:[...selEvents],blackBelt:bb,rank:rank||"",program:program||""}]);
+    setName(""); setAge(""); setSelEvents([]); setIsBB(false); setRank(""); setProgram("");
+  }
+  function remove(id){ setComps(p=>p.filter(c=>c.id!==id)); }
+
+  function handleCSV(e){
+    const file=e.target.files[0]; if(!file) return;
+    const reader=new FileReader();
+    const isXlsx=file.name.toLowerCase().endsWith(".xlsx");
+    reader.onload=ev=>{
+      if(isXlsx){
+        if(typeof XLSX==="undefined"){ alert("XLSX library not loaded."); return; }
+        const wb=XLSX.read(ev.target.result,{type:"array"});
+        const imported=importXLSX(wb);
+        if(imported.length){
+          setComps(prev=>[...prev,...imported]);
+          // If any comp has assignedDivs, auto-switch to imported mode
+          if(imported.some(c=>c.assignedDivs && Object.keys(c.assignedDivs).length>0)){
+            setDivGroupMode("imported");
+          }
+        }
+      } else {
+        const imported=importCSV(ev.target.result);
+        if(imported.length) setComps(prev=>[...prev,...imported]);
+      }
+    };
+    if(isXlsx) reader.readAsArrayBuffer(file);
+    else reader.readAsText(file);
+    e.target.value="";
+  }
+
+  // Build divisions: one entry per competitor per event
+  const groups={};
+  comps.forEach(c=>{
+    (c.events||[]).forEach(ev=>{
+      const k=divKey(c,ev,divGroupMode,divOverrides);
+      (groups[k]=groups[k]||[]).push(c);
+    });
+  });
+  const sortedGroups = Object.entries(groups).sort(([a],[b])=>a.localeCompare(b));
+
+  // Merge suggestions
+  const [mergeSuggestions,setMergeSuggestions] = useState([]);
+
+  function suggestMerges(){
+    const singles = sortedGroups.filter(([,m])=>m.length===1);
+    const suggestions=[];
+    singles.forEach(([fromDiv,members])=>{
+      const comp=members[0];
+      const parts=fromDiv.split(" · ");
+      const groupLabel=parts[0]; // rank or program
+      const event=parts[parts.length-1];
+      const fromAgeIdx=AGE_GROUPS.findIndex(g=>fromDiv.includes(g.label));
+      // Find best target: same groupLabel + same event, different age, has 2+ members (or another single to combine)
+      let best=null, bestDist=Infinity;
+      sortedGroups.forEach(([toDiv,toMembers])=>{
+        if(toDiv===fromDiv) return;
+        const toParts=toDiv.split(" · ");
+        if(toParts[0]!==groupLabel) return; // must match rank/program
+        if(toParts[toParts.length-1]!==event) return; // must match event
+        const toAgeIdx=AGE_GROUPS.findIndex(g=>toDiv.includes(g.label));
+        const dist=Math.abs(toAgeIdx-fromAgeIdx);
+        if(dist<bestDist){ bestDist=dist; best={from:fromDiv,to:toDiv,comp,targetSize:toMembers.length}; }
+      });
+      if(best) suggestions.push(best);
+    });
+    setMergeSuggestions(suggestions);
+  }
+
+  function acceptMerge(suggestion){
+    const ev=suggestion.from.split(" · ").pop();
+    setDivOverrides(prev=>({...prev,[`${suggestion.comp.id}_${ev}`]:suggestion.to}));
+    setMergeSuggestions(prev=>prev.filter(s=>s!==suggestion));
+  }
+  function skipMerge(suggestion){
+    setMergeSuggestions(prev=>prev.filter(s=>s!==suggestion));
+  }
+  function clearOverrides(){
+    setDivOverrides({});
+    setMergeSuggestions([]);
+  }
+
+  return(
+    <div className="page">
+      <h2 className="page-title">Competitor Setup</h2>
+
+      <div className="card">
+        <div className="card-title">Division Grouping</div>
+        <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+          <button className={`tab${divGroupMode==="rank"?" active":""}`} style={{fontSize:".95rem",padding:"10px 22px"}}
+            onClick={()=>setDivGroupMode("rank")}>🥋 Group by Rank</button>
+          <button className={`tab${divGroupMode==="program"?" active":""}`} style={{fontSize:".95rem",padding:"10px 22px"}}
+            onClick={()=>setDivGroupMode("program")}>📋 Group by Program</button>
+          <button className={`tab${divGroupMode==="imported"?" active":""}`} style={{fontSize:".95rem",padding:"10px 22px"}}
+            onClick={()=>setDivGroupMode("imported")}>📥 Use Imported Divisions</button>
+        </div>
+        <p style={{color:"var(--muted)",fontSize:".8rem",marginTop:8}}>
+          {divGroupMode==="rank"
+            ?"Divisions are grouped by Belt Rank (e.g. Beginner, Intermediate, Black Belt) then by age."
+            :divGroupMode==="program"
+            ?"Divisions are grouped by Program (e.g. BBC, MC, Basic, Black Belt) then by age."
+            :"Divisions come from the imported xlsx file (pre-assigned per event). Competitors without an assigned division fall back to rank-based grouping."}
+        </p>
+      </div>
+
+      <div className="card">
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}>
+          <div className="card-title" style={{marginBottom:0}}>Roster</div>
+        </div>
+        <p style={{color:"var(--muted)",fontSize:".85rem",marginBottom:10}}>Load the April 2026 Sky Games preset roster ({PRESET_ROSTER.length} competitors, pre-assigned to divisions), or import a CSV/XLSX file.</p>
+        <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+          <button className="btn btn-primary" onClick={()=>{if(comps.length===0||confirm("Replace current roster with Sky Games preset?"))onLoadPreset();}}>📥 Load Sky Games Preset</button>
+          <input ref={fileRef} type="file" accept=".csv,.xlsx" onChange={handleCSV} style={{display:"none"}}/>
+          <button className="btn btn-ghost" onClick={()=>fileRef.current.click()}>📂 Import CSV or XLSX</button>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-title">Add Competitor Manually</div>
+        <div className="form-row">
+          <div className="field" style={{minWidth:160}}>
+            <label>Full Name</label>
+            <input value={name} onChange={e=>setName(e.target.value)}
+              placeholder="e.g. Alex Chen"
+              onKeyDown={e=>e.key==="Enter"&&add()}/>
+          </div>
+          <div className="field" style={{maxWidth:80}}>
+            <label>Age</label>
+            <input type="number" value={age} onChange={e=>setAge(e.target.value)} min="4" max="99" placeholder="12"/>
+          </div>
+          <div className="field" style={{maxWidth:150}}>
+            <label>Belt Rank</label>
+            <select value={rank} onChange={e=>setRank(e.target.value)}>
+              <option value="">— Select —</option>
+              {RANKS.map(r=><option key={r} value={r}>{r}</option>)}
+            </select>
+          </div>
+          <div className="field" style={{maxWidth:140}}>
+            <label>Program</label>
+            <select value={program} onChange={e=>setProgram(e.target.value)}>
+              <option value="">— Select —</option>
+              {PROGRAMS.map(p=><option key={p} value={p}>{p}</option>)}
+            </select>
+          </div>
+        </div>
+        <div style={{marginTop:10}}>
+          <label style={{fontSize:".72rem",color:"var(--muted)",textTransform:"uppercase",letterSpacing:".07em"}}>Events</label>
+          <div style={{display:"flex",gap:6,flexWrap:"wrap",marginTop:6}}>
+            {ALL_EVENTS.map(ev=>(
+              <button key={ev}
+                className={`tab${selEvents.includes(ev)?" active":""}`}
+                style={{marginBottom:0,fontSize:".85rem",padding:"8px 16px"}}
+                onClick={()=>toggleEvent(ev)}>{ev}</button>
+            ))}
+          </div>
+        </div>
+        <div style={{marginTop:10,display:"flex",alignItems:"center",gap:10}}>
+          <button className={`tab${isBB?" active":""}`} style={{marginBottom:0,fontSize:".85rem",padding:"8px 16px"}}
+            onClick={()=>setIsBB(!isBB)}>🥋 Black Belt</button>
+          <button className="btn btn-primary" onClick={add}>Add</button>
+        </div>
+      </div>
+
+      {(()=>{
+        const totalComps = sortedGroups.reduce((s,[,m])=>s+m.length,0);
+        const totalEst = estimateMinutes(totalComps);
+        const perRingMin = Math.round(totalEst.min/4);
+        const perRingMax = Math.round(totalEst.max/4);
+        return(
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12,flexWrap:"wrap",gap:8}}>
+          <span style={{color:"var(--muted)",fontSize:".82rem"}}>
+            {comps.length} competitors · {sortedGroups.length} divisions ·
+            <span style={{color:"var(--accent)",marginLeft:6}}>
+              Est. total: {Math.round(totalEst.min/60*10)/10}-{Math.round(totalEst.max/60*10)/10}h
+              <span style={{color:"var(--muted)",marginLeft:6}}>({perRingMin}-{perRingMax} min/ring with 4 rings)</span>
+            </span>
+          </span>
+          <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+            <button className="btn btn-primary btn-sm" onClick={suggestMerges}>🔀 Suggest Merges</button>
+            {Object.keys(divOverrides).length>0 && <button className="btn btn-ghost btn-sm" onClick={clearOverrides}>↺ Clear Merges</button>}
+            <button className="btn btn-danger btn-sm" onClick={()=>{if(confirm("Reset all competitors, scores, and brackets?")) onReset();}}>Reset All Data</button>
+          </div>
+        </div>
+        );
+      })()}
+
+      {mergeSuggestions.length>0 && (
+        <div className="card" style={{borderColor:"var(--accent)"}}>
+          <div className="card-title">🔀 Merge Suggestions — {mergeSuggestions.length} single-person divisions found</div>
+          {mergeSuggestions.map((s,i)=>(
+            <div key={i} style={{display:"flex",alignItems:"center",gap:10,padding:"10px 0",borderBottom:i<mergeSuggestions.length-1?"1px solid var(--border)":"none",flexWrap:"wrap"}}>
+              <span style={{flex:1,fontSize:".88rem"}}>
+                <strong>{s.comp.name}</strong> alone in <span style={{color:"var(--accent)"}}>{s.from}</span>
+                {" → merge into "}<span style={{color:"var(--green)"}}>{s.to}</span>
+                <span style={{color:"var(--muted)"}}> ({s.targetSize} competitors)</span>
+              </span>
+              <button className="btn btn-green btn-sm" onClick={()=>acceptMerge(s)}>Accept</button>
+              <button className="btn btn-ghost btn-sm" onClick={()=>skipMerge(s)}>Skip</button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Trophy Counter */}
+      {sortedGroups.length>0 && (()=>{
+        let t1=0,t2=0,t3=0;
+        sortedGroups.forEach(([,m])=>{ t1++; if(m.length>=2) t2++; if(m.length>=3) t3++; });
+        return(
+          <div className="card">
+            <div className="card-title">🏆 Trophy Summary</div>
+            <table className="tbl">
+              <thead><tr><th>Place</th><th>Count</th></tr></thead>
+              <tbody>
+                <tr><td>🥇 1st Place</td><td><strong>{t1}</strong></td></tr>
+                <tr><td>🥈 2nd Place</td><td><strong>{t2}</strong></td></tr>
+                <tr><td>🥉 3rd Place</td><td><strong>{t3}</strong></td></tr>
+                <tr style={{borderTop:"2px solid var(--border)"}}><td style={{fontWeight:700}}>Total Trophies</td><td><strong style={{color:"var(--accent)",fontSize:"1.1rem"}}>{t1+t2+t3}</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        );
+      })()}
+
+      {sortedGroups.map(([div,members])=>(
+        <div className="card" key={div}>
+          <div className="div-header">
+            <span className="div-label">{div}</span>
+            <span style={{color:"var(--muted)",fontSize:".78rem"}}>{members.length} competitors · {formatEstimate(members.length)}</span>
+          </div>
+          <table className="tbl">
+            <thead><tr><th>Name</th><th>Age</th><th>Rank</th><th>Program</th><th></th></tr></thead>
+            <tbody>
+              {members.map(c=>(
+                <tr key={c.id}>
+                  <td style={{fontWeight:500}}>{c.name}</td>
+                  <td>{c.age}</td>
+                  <td><span className="badge">{c.rank||"—"}</span></td>
+                  <td><span className="badge">{c.program||"—"}</span></td>
+                  <td style={{width:40}}>
+                    <button className="btn btn-danger btn-sm" onClick={()=>remove(c.id)}>✕</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ))}
+
+      {comps.length===0 && (
+        <div className="empty-state"><div className="empty-icon">🥋</div>No competitors yet. Import a CSV or add manually.</div>
+      )}
+    </div>
+  );
+}
+
+// ── Tournament Schedule component ──────────────────────────────────────────
+function TournamentSchedule({comps,rings,activeRing,divGroupMode,divOverrides,onLoadDivision}){
+  const [collapsed,setCollapsed]=useState(false);
+  const [expandedStages,setExpandedStages]=useState({});
+
+  function toggleStage(i){ setExpandedStages(p=>({...p,[i]:!p[i]})); }
+
+  // Find which ring (1-4) currently has a division loaded; "" if none
+  function ringForDiv(div){
+    for(let r=1;r<=4;r++){ if(rings[r]?.division===div) return r; }
+    return 0;
+  }
+  // Is division complete on any ring?
+  function isDivComplete(div){
+    for(let r=1;r<=4;r++){ if((rings[r]?.completedDivs||{})[div]) return true; }
+    return false;
+  }
+
+  // For a stage, compute matching divisions from current comps
+  function divisionsForStage(stage){
+    if(stage.grandChampCats) return []; // handled separately
+    const matching = comps.filter(stage.matches);
+    const set = new Set();
+    matching.forEach(c=>{
+      (c.events||[]).forEach(ev=>{
+        if(stage.event && ev!==stage.event) return;
+        set.add(divKey(c,ev,divGroupMode,divOverrides));
+      });
+    });
+    return [...set].sort();
+  }
+
+  // Count competitors in a division
+  function divCompCount(d){
+    return comps.filter(c=>(c.events||[]).some(ev=>divKey(c,ev,divGroupMode,divOverrides)===d)).length;
+  }
+
+  // Pre-compute per-stage totals and start times.
+  //
+  // Black Belt block: sequential, anchored at 10:00 AM. Each BB stage runs one
+  // at a time across whatever rings it needs.
+  //
+  // Under-rank block: anchored at 10:45 AM, bin-packed across NUM_RINGS rings.
+  // Divisions in each stage are assigned greedily to the ring with the earliest
+  // end time, giving realistic parallel schedules. Stage start = earliest
+  // division start in that stage. Stage end = latest division end.
+  // Stages are processed in order and a stage cannot begin before the previous
+  // stage has begun (prevents later stages appearing earlier in the timeline).
+  const stageInfo = []; // { divs, stageCompCount, durationMin, startMin, endMin, isBB }
+  {
+    let bbClock = BB_BLOCK_START;
+    const ringEnds = [NONBB_BLOCK_START, NONBB_BLOCK_START, NONBB_BLOCK_START, NONBB_BLOCK_START];
+    let minUrStageStart = NONBB_BLOCK_START;
+
+    TOURNAMENT_SCHEDULE.forEach(stage=>{
+      const isBB = stage.name.toLowerCase().includes("black belt");
+
+      if(stage.grandChampCats){
+        // Fixed 15 min placeholder for grand championships
+        const duration = 15;
+        if(isBB){
+          const startMin = bbClock;
+          bbClock += duration;
+          stageInfo.push({divs:[], stageCompCount:0, durationMin:duration, startMin, endMin:bbClock, isBB});
+        } else {
+          // Schedule on the earliest-available ring in the under-rank block
+          const earliestIdx = ringEnds.indexOf(Math.min(...ringEnds));
+          const start = Math.max(ringEnds[earliestIdx], minUrStageStart);
+          const end = start + duration;
+          ringEnds[earliestIdx] = end;
+          minUrStageStart = start;
+          stageInfo.push({divs:[], stageCompCount:0, durationMin:duration, startMin:start, endMin:end, isBB:false});
+        }
+        return;
+      }
+
+      const divs = divisionsForStage(stage);
+      const stageCompCount = divs.reduce((s,d)=>s+divCompCount(d),0);
+
+      if(isBB){
+        // Sequential: use the conservative estimate
+        const durationMin = Math.max(
+          Math.ceil(stageCompCount * AVG_MIN_PER_COMP / NUM_RINGS),
+          divs.length ? Math.max(...divs.map(d=>divCompCount(d))) * AVG_MIN_PER_COMP : 0
+        );
+        const startMin = bbClock;
+        bbClock += durationMin;
+        stageInfo.push({divs, stageCompCount, durationMin, startMin, endMin:bbClock, isBB:true});
+        return;
+      }
+
+      // Under-rank: bin-pack divisions across 4 rings
+      // Ensure no ring end time dips below minUrStageStart (maintains stage ordering)
+      for(let i=0;i<NUM_RINGS;i++) ringEnds[i] = Math.max(ringEnds[i], minUrStageStart);
+
+      if(divs.length===0){
+        stageInfo.push({divs:[], stageCompCount:0, durationMin:0, startMin:minUrStageStart, endMin:minUrStageStart, isBB:false});
+        return;
+      }
+
+      // Sort division durations largest-first for better packing
+      const divDurations = divs.map(d=>({d, dur: divCompCount(d)*AVG_MIN_PER_COMP})).sort((a,b)=>b.dur-a.dur);
+      let stageStart = Infinity, stageEnd = 0;
+      divDurations.forEach(({dur})=>{
+        // Pick the ring with the earliest end time
+        let ringIdx = 0;
+        for(let i=1;i<NUM_RINGS;i++) if(ringEnds[i]<ringEnds[ringIdx]) ringIdx = i;
+        const start = ringEnds[ringIdx];
+        const end = start + dur;
+        ringEnds[ringIdx] = end;
+        if(start<stageStart) stageStart = start;
+        if(end>stageEnd) stageEnd = end;
+      });
+      minUrStageStart = stageStart;
+      stageInfo.push({divs, stageCompCount, durationMin:stageEnd-stageStart, startMin:stageStart, endMin:stageEnd, isBB:false});
+    });
+  }
+
+  // Total range from earliest start to latest finish
+  const earliest = Math.min(...stageInfo.map(s=>s.startMin));
+  const latest = Math.max(...stageInfo.map(s=>s.endMin));
+
+  return(
+    <div className="card" style={{borderColor:"var(--accent)"}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}
+        onClick={()=>setCollapsed(!collapsed)}>
+        <div className="card-title" style={{marginBottom:0}}>📅 Tournament Schedule</div>
+        <div style={{display:"flex",alignItems:"center",gap:12}}>
+          <span style={{color:"var(--muted)",fontSize:".78rem"}}>
+            <span style={{color:"var(--accent)"}}>{formatClock(earliest)}</span>
+            <span style={{margin:"0 4px"}}>→</span>
+            <span style={{color:"var(--accent)"}}>{formatClock(latest)}</span>
+          </span>
+          <span style={{color:"var(--accent)",fontSize:"1.2rem"}}>{collapsed?"▸":"▾"}</span>
+        </div>
+      </div>
+
+      {!collapsed && (
+        <div style={{marginTop:14,display:"flex",flexDirection:"column",gap:6}}>
+          {TOURNAMENT_SCHEDULE.map((stage,si)=>{
+            const info = stageInfo[si];
+            const startLabel = formatClock(info.startMin);
+            const endLabel = formatClock(info.endMin);
+            if(stage.grandChampCats){
+              return(
+                <div key={si} style={{padding:"10px 12px",background:"var(--surface2)",borderRadius:6,borderLeft:"3px solid #c0870a"}}>
+                  <div style={{display:"flex",alignItems:"center",gap:8}}>
+                    <span style={{fontSize:".72rem",color:"var(--accent)",minWidth:130,fontWeight:600}}>{startLabel}<span style={{color:"var(--muted)",fontWeight:400}}> → {endLabel}</span></span>
+                    <span style={{fontSize:".75rem",color:"var(--muted)",minWidth:22}}>{si+1}.</span>
+                    <span style={{fontWeight:600,fontSize:".92rem",flex:1}}>🏆 {stage.name}</span>
+                    <span style={{color:"var(--muted)",fontSize:".75rem"}}>~{info.durationMin} min</span>
+                  </div>
+                </div>
+              );
+            }
+            const divs = info.divs;
+            const completeCount = divs.filter(isDivComplete).length;
+            const allDone = divs.length>0 && completeCount===divs.length;
+            const isOpen = expandedStages[si]!==false; // default open
+            return(
+              <div key={si} style={{
+                padding:"10px 12px",background:"var(--surface2)",borderRadius:6,
+                borderLeft:`3px solid ${allDone?"var(--green)":(completeCount>0?"var(--accent)":"var(--border)")}`,
+                opacity:allDone?0.6:1
+              }}>
+                <div style={{display:"flex",alignItems:"center",gap:8,cursor:"pointer"}} onClick={()=>toggleStage(si)}>
+                  <span style={{fontSize:".72rem",color:"var(--accent)",minWidth:130,fontWeight:600}}>{startLabel}<span style={{color:"var(--muted)",fontWeight:400}}> → {endLabel}</span></span>
+                  <span style={{fontSize:".75rem",color:"var(--muted)",minWidth:22}}>{si+1}.</span>
+                  <span style={{fontWeight:600,fontSize:".92rem",flex:1}}>
+                    {allDone && "✅ "}{stage.name}
+                  </span>
+                  <span style={{color:"var(--muted)",fontSize:".75rem"}}>
+                    {divs.length===0
+                      ? "no divisions"
+                      : `${completeCount}/${divs.length} done · ~${info.durationMin} min`}
+                  </span>
+                  <span style={{color:"var(--accent)",fontSize:".9rem"}}>{isOpen?"▾":"▸"}</span>
+                </div>
+                {isOpen && divs.length>0 && (
+                  <div style={{marginTop:8,display:"flex",flexDirection:"column",gap:4,paddingLeft:158}}>
+                    {divs.map(d=>{
+                      const ringNum = ringForDiv(d);
+                      const complete = isDivComplete(d);
+                      const compCount = divCompCount(d);
+                      return(
+                        <div key={d} style={{display:"flex",alignItems:"center",gap:8,padding:"4px 0",flexWrap:"wrap"}}>
+                          <span style={{flex:1,fontSize:".82rem"}}>
+                            {complete && "✅ "}
+                            {d}
+                            <span style={{color:"var(--muted)",marginLeft:6}}>({compCount} · {formatEstimate(compCount)})</span>
+                            {ringNum>0 && <span style={{color:"var(--accent)",marginLeft:8,fontWeight:600}}>▸ Ring {ringNum}</span>}
+                          </span>
+                          <button className="btn btn-ghost btn-sm" onClick={()=>onLoadDivision(d)}>
+                            Load on Ring {activeRing}
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// SCHEDULE PAGE
+// ═══════════════════════════════════════════════════════════════════════
+function SchedulePage({comps,rings,patchRing,activeRing,setActiveRing,divGroupMode,divOverrides,grandChamp,setGrandChamp,setView}){
+  // When a division is loaded from the schedule, set it on the active ring and
+  // navigate to the Ring tab.
+  function loadDivisionAndGo(d){
+    const rd = rings[activeRing];
+    const mode = EVENT_MODE[d.split(" · ").pop()]||"kata";
+    // Compute comps in division using same logic as RingPage
+    const dc = comps.filter(c=>(c.events||[]).some(ev=>divKey(c,ev,divGroupMode,divOverrides)===d));
+    // Filter again for the specific event
+    const ev = d.split(" · ").pop();
+    const dcFiltered = dc.filter(c=>divKey(c,ev,divGroupMode,divOverrides)===d && (c.events||[]).includes(ev));
+    const rounds = buildBracket(dcFiltered);
+    const kataScores = {};
+    dcFiltered.forEach(c=>{ kataScores[c.id]={}; for(let j=0;j<3;j++) kataScores[c.id][j]="9.9"; });
+    patchRing(activeRing,{division:d,mode,kataOrder:dcFiltered.map(c=>c.id),kataScores,bracketRounds:rounds,bracketPts:{},bracketWinners:{},swordRounds:rounds,swordPts:{},swordWinners:{},bcScores:{}});
+    setView("ring");
+  }
+
+  return(
+    <div className="page">
+      <h2 className="page-title">Tournament Schedule</h2>
+
+      <div className="card" style={{marginBottom:14}}>
+        <div style={{fontSize:".85rem",color:"var(--muted)"}}>
+          <strong>Active Ring:</strong> Ring {activeRing}
+          <span style={{marginLeft:10,color:"var(--muted)"}}>(change in the Ring Scoring tab)</span>
+        </div>
+        <div style={{display:"flex",gap:6,marginTop:8}}>
+          {[1,2,3,4].map(r=>(
+            <button key={r} className={`ring-pill${activeRing===r?" active":""}`} onClick={()=>setActiveRing(r)}>
+              Ring {r}{rings[r]?.division?` · ${rings[r].division.length>30?rings[r].division.slice(0,30)+"…":rings[r].division}`:""}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <TournamentSchedule
+        comps={comps} rings={rings} activeRing={activeRing}
+        divGroupMode={divGroupMode} divOverrides={divOverrides}
+        onLoadDivision={loadDivisionAndGo}/>
+
+      <GrandChampionship comps={comps} rings={rings} divGroupMode={divGroupMode} divOverrides={divOverrides}
+        grandChamp={grandChamp} setGrandChamp={setGrandChamp}/>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// RING PAGE
+// ═══════════════════════════════════════════════════════════════════════
+function RingPage({comps,rings,patchRing,activeRing,setActiveRing,divGroupMode,divOverrides,grandChamp,setGrandChamp,setView}){
+  const rd = rings[activeRing];
+
+  // Build all divisions: grouping + age group + event
+  const divSet = new Set();
+  comps.forEach(c=>(c.events||[]).forEach(ev=>divSet.add(divKey(c,ev,divGroupMode,divOverrides))));
+  const divisions = [...divSet].sort();
+
+  // Parse division key like "Beginner · Junior (6-9) · Forms"
+  function eventFromDiv(d){
+    const parts=d.split(" · ");
+    return parts[parts.length-1]; // event is always last
+  }
+  function modeFromDiv(d){ return EVENT_MODE[eventFromDiv(d)]||"kata"; }
+
+  // Get competitors in a division
+  function compsInDiv(d){
+    const ev=eventFromDiv(d);
+    return comps.filter(c=>divKey(c,ev,divGroupMode,divOverrides)===d && (c.events||[]).includes(ev));
+  }
+
+  function defaultKataScores(ids){
+    const s={};
+    ids.forEach(id=>{ s[id]={}; for(let j=0;j<3;j++) s[id][j]="9.9"; });
+    return s;
+  }
+  function setDivision(d){
+    if(!d){ patchRing(activeRing,{division:"",mode:"kata"}); return; }
+    const mode=modeFromDiv(d);
+    const dc=compsInDiv(d);
+    const rounds=buildBracket(dc);
+    patchRing(activeRing,{division:d,mode,kataOrder:dc.map(c=>c.id),kataScores:defaultKataScores(dc.map(c=>c.id)),bracketRounds:rounds,bracketPts:{},bracketWinners:{},swordRounds:rounds,swordPts:{},swordWinners:{},bcScores:{}});
+  }
+  function randomizeKata(){
+    const newOrder = shuffle(rd.kataOrder);
+    patchRing(activeRing,{kataOrder:newOrder,kataScores:defaultKataScores(newOrder)});
+  }
+  function randomizeBracket(){
+    const dc = shuffle(compsInDiv(rd.division));
+    const rounds = buildBracket(dc);
+    if(rd.mode==="sword") patchRing(activeRing,{swordRounds:rounds,swordPts:{},swordWinners:{}});
+    else patchRing(activeRing,{bracketRounds:rounds,bracketPts:{},bracketWinners:{}});
+  }
+
+  function toggleComplete(){
+    const done = rd.completedDivs||{};
+    patchRing(activeRing,{completedDivs:{...done,[rd.division]:!done[rd.division]}});
+  }
+  const isDone = !!(rd.completedDivs||{})[rd.division];
+
+  const modeLabel = rd.division ? {kata:"🎭 Kata",sparring:"⚔️ Sparring",sword:"🗡️ Sword Fighting"}[rd.mode]||"" : "";
+
+  // Group divisions by event category for the dropdown
+  const divGroups = {};
+  const groupOrder = ["Forms","Under-rank Musical","BlackBelt Musical","Weapons","Beginner Challenge","Sparring","Padded Sword Fighting"];
+  divisions.forEach(d=>{
+    const ev = eventFromDiv(d);
+    (divGroups[ev] = divGroups[ev] || []).push(d);
+  });
+  const groupLabels = {"Forms":"🎭 Forms","Under-rank Musical":"🎭 Under-rank Musical","BlackBelt Musical":"🎭 BlackBelt Musical","Weapons":"🎭 Weapons","Beginner Challenge":"🎭 Beginner Challenge","Sparring":"⚔️ Sparring","Padded Sword Fighting":"🗡️ Padded Sword Fighting"};
+
+  return(
+    <div className="page">
+      <h2 className="page-title">Ring Scoring</h2>
+
+      <div className="ring-pills">
+        {[1,2,3,4].map(r=>(
+          <button key={r} className={`ring-pill${activeRing===r?" active":""}`} onClick={()=>setActiveRing(r)}>
+            Ring {r}
+          </button>
+        ))}
+      </div>
+
+      {/* When a division is loaded: compact header only (no config card). */}
+      {rd.division && (
+        <div className="card" style={{display:"flex",alignItems:"center",gap:12,flexWrap:"wrap"}}>
+          <div style={{flex:1,minWidth:0}}>
+            <div style={{color:"var(--accent)",fontWeight:600,fontSize:".95rem"}}>
+              {modeLabel}
+            </div>
+            <div style={{fontSize:"1.05rem",fontWeight:600,marginTop:2}}>{rd.division}</div>
+            <div style={{color:"var(--muted)",fontSize:".78rem",marginTop:2}}>{compsInDiv(rd.division).length} competitors</div>
+          </div>
+          <button className={`btn btn-sm ${isDone?"btn-green":"btn-ghost"}`} onClick={toggleComplete}>
+            {isDone?"✅ Complete":"Mark Complete"}
+          </button>
+          <button className="btn btn-sm btn-ghost" onClick={()=>setDivision("")}>✕ Clear</button>
+        </div>
+      )}
+
+      {/* When no division: show config with dropdown and pointer to Schedule. */}
+      {!rd.division && (
+        <>
+          <div className="card">
+            <div className="card-title">Ring {activeRing} — Select a Division</div>
+            <div style={{fontSize:".85rem",color:"var(--muted)",marginBottom:10}}>
+              Go to the <button className="btn btn-ghost btn-sm" onClick={()=>setView("schedule")}>📅 Schedule</button> tab to load divisions in order, or pick one manually below:
+            </div>
+            <div className="form-row">
+              <div className="field">
+                <label>Division</label>
+                <select value={rd.division} onChange={e=>setDivision(e.target.value)}>
+                  <option value="">— Select Division —</option>
+                  {groupOrder.filter(ev=>divGroups[ev]).map(ev=>(
+                    <optgroup key={ev} label={groupLabels[ev]||ev}>
+                      {divGroups[ev].map(d=><option key={d} value={d}>{(rd.completedDivs||{})[d]?"✅ ":""}{d}</option>)}
+                    </optgroup>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+          <div className="empty-state"><div className="empty-icon">🎯</div>No division loaded on Ring {activeRing}.</div>
+        </>
+      )}
+
+      {rd.division && rd.mode==="kata" && (
+        <KataScoring
+          comps={compsInDiv(rd.division)}
+          order={rd.kataOrder}
+          division={rd.division}
+          scores={rd.kataScores}
+          setScores={s=>patchRing(activeRing,{kataScores:s})}
+          onRandomize={randomizeKata}
+        />
+      )}
+
+      {rd.division && rd.mode==="sparring" && (
+        <SparringBracket
+          comps={compsInDiv(rd.division)}
+          division={rd.division}
+          rounds={rd.bracketRounds}
+          pts={rd.bracketPts}
+          winners={rd.bracketWinners}
+          onChange={(rounds,pts,winners)=>patchRing(activeRing,{bracketRounds:rounds,bracketPts:pts,bracketWinners:winners})}
+          onRandomize={randomizeBracket}
+        />
+      )}
+
+      {rd.division && rd.mode==="sword" && (
+        <SparringBracket
+          comps={compsInDiv(rd.division)}
+          division={rd.division}
+          rounds={rd.swordRounds}
+          pts={rd.swordPts}
+          winners={rd.swordWinners}
+          onChange={(rounds,pts,winners)=>patchRing(activeRing,{swordRounds:rounds,swordPts:pts,swordWinners:winners})}
+          onRandomize={randomizeBracket}
+          modeLabel="Sword Fighting"
+        />
+      )}
+
+      {rd.division && rd.mode==="bc" && (
+        <BeginnerChallengeScoring
+          comps={rd.kataOrder.length
+            ? rd.kataOrder.map(id=>compsInDiv(rd.division).find(c=>c.id===id)).filter(Boolean)
+            : compsInDiv(rd.division)}
+          division={rd.division}
+          scores={rd.bcScores||{}}
+          setScores={s=>patchRing(activeRing,{bcScores:s})}
+          onRandomize={randomizeKata}
+        />
+      )}
+    </div>
+  );
+}
+
+// ── Grand Championship ──────────────────────────────────────────────────────
+const GRAND_CHAMP_CATS = [
+  {key:"nbForms",  label:"Non-Black Belt Forms Grand Championship",  event:"Forms",   bb:false},
+  {key:"nbWeapons",label:"Non-Black Belt Weapons Grand Championship",event:"Weapons", bb:false},
+  {key:"bbForms",  label:"Black Belt Forms Grand Championship",      event:"Forms",   bb:true},
+  {key:"bbWeapons",label:"Black Belt Weapons Grand Championship",    event:"Weapons", bb:true},
+];
+
+function getGCQualifiers(comps,rings,divGroupMode,divOverrides,cat){
+  // Find all completed divisions matching this category across all rings
+  const qualifiers=[];
+  for(let r=1;r<=4;r++){
+    const ring=rings[r]; if(!ring) continue;
+    const done=ring.completedDivs||{};
+    Object.keys(done).forEach(d=>{
+      if(!done[d]) return;
+      const parts=d.split(" · ");
+      const ev=parts[parts.length-1];
+      if(ev!==cat.event) return;
+      const groupLabel=parts[0];
+      // Check if this division's rank matches BB/non-BB
+      const isBBDiv=groupLabel.toLowerCase().includes("black belt");
+      if(cat.bb!==isBBDiv) return;
+      // Find competitors in this division and get the #1
+      const divComps=comps.filter(c=>divKey(c,ev,divGroupMode,divOverrides)===d && (c.events||[]).includes(ev));
+      if(!divComps.length) return;
+      // Rank by kata scores from this ring
+      const scores=ring.kataScores||{};
+      const ranked=divComps.map(c=>{
+        const vals=Object.values(scores[c.id]||{}).map(Number).filter(n=>!isNaN(n)&&n>0);
+        return {...c, avg:vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length):0};
+      }).sort((a,b)=>b.avg-a.avg);
+      if(ranked[0] && ranked[0].avg>0) qualifiers.push({...ranked[0], fromDiv:d});
+    });
+  }
+  return qualifiers;
+}
+
+function GrandChampionship({comps,rings,divGroupMode,divOverrides,grandChamp,setGrandChamp}){
+  const [expanded,setExpanded]=useState({});
+
+  function toggleExpand(key){ setExpanded(prev=>({...prev,[key]:!prev[key]})); }
+
+  function setGCScore(catKey,compId,j,val){
+    setGrandChamp(prev=>({
+      ...prev,
+      [catKey]:{...prev[catKey], scores:{...(prev[catKey]||{}).scores, [compId]:{...((prev[catKey]||{}).scores||{})[compId], [j]:val}}}
+    }));
+  }
+  function nudgeGCScore(catKey,compId,j,delta){
+    const cur=parseFloat(((grandChamp[catKey]||{}).scores||{})[compId]?.[j])||9.9;
+    const next=Math.min(10,Math.max(0,+(cur+delta).toFixed(1)));
+    setGCScore(catKey,compId,j,next.toFixed(1));
+  }
+  function getGCAvg(catKey,compId){
+    const vals=Object.values(((grandChamp[catKey]||{}).scores||{})[compId]||{}).map(Number).filter(n=>!isNaN(n)&&n>0);
+    if(!vals.length) return null;
+    return (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2);
+  }
+
+  return(
+    <div style={{marginTop:28}}>
+      <h2 className="page-title" style={{fontSize:"1.6rem"}}>🏆 Grand Championship</h2>
+      {GRAND_CHAMP_CATS.map(cat=>{
+        const qualifiers=getGCQualifiers(comps,rings,divGroupMode,divOverrides,cat);
+        const isOpen=expanded[cat.key];
+        const ranked=[...qualifiers].map(q=>({...q,gcAvg:getGCAvg(cat.key,q.id)}))
+          .sort((a,b)=>(parseFloat(b.gcAvg)||0)-(parseFloat(a.gcAvg)||0));
+
+        return(
+          <div key={cat.key} className="card">
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}
+              onClick={()=>toggleExpand(cat.key)}>
+              <div className="card-title" style={{marginBottom:0}}>{cat.label}</div>
+              <div style={{display:"flex",alignItems:"center",gap:10}}>
+                <span style={{color:"var(--muted)",fontSize:".82rem"}}>{qualifiers.length} qualifiers</span>
+                <span style={{color:"var(--accent)",fontSize:"1.2rem"}}>{isOpen?"▾":"▸"}</span>
+              </div>
+            </div>
+
+            {isOpen && qualifiers.length===0 && (
+              <div style={{color:"var(--muted)",fontSize:".85rem",paddingTop:12}}>
+                Waiting for {cat.event} divisions to be completed...
+              </div>
+            )}
+
+            {isOpen && qualifiers.length>0 && (
+              <div style={{paddingTop:14}}>
+                {/* Score entry */}
+                {qualifiers.map((q,qi)=>(
+                  <div key={q.id} style={{
+                    paddingBottom:12,marginBottom:12,
+                    background:qi%2===0?"#0f1e45":"#451015",
+                    margin:"-0 -18px",padding:"12px 18px",
+                    borderBottom:qi<qualifiers.length-1?"1px solid var(--border)":"none"
+                  }}>
+                    <div style={{fontWeight:600,marginBottom:4}}>{q.name}
+                      <span style={{color:"var(--muted)",fontSize:".78rem",marginLeft:8}}>from {q.fromDiv}</span>
+                    </div>
+                    <div style={{display:"flex",gap:10,flexWrap:"wrap",alignItems:"flex-end"}}>
+                      {[0,1,2].map(j=>(
+                        <div className="field" key={j} style={{maxWidth:130}}>
+                          <label>Judge {j+1}</label>
+                          <div style={{display:"flex",alignItems:"center",gap:4}}>
+                            <button className="pts-btn" onClick={()=>nudgeGCScore(cat.key,q.id,j,0.1)}>+</button>
+                            <input className="score-input-box" type="number" step="0.1" min="0" max="10"
+                              value={((grandChamp[cat.key]||{}).scores||{})[q.id]?.[j]||"9.9"}
+                              onChange={e=>setGCScore(cat.key,q.id,j,e.target.value)}/>
+                            <button className="pts-btn" onClick={()=>nudgeGCScore(cat.key,q.id,j,-0.1)}>−</button>
+                          </div>
+                        </div>
+                      ))}
+                      {getGCAvg(cat.key,q.id) && (
+                        <div style={{paddingBottom:4}}>
+                          <div style={{fontSize:".7rem",color:"var(--muted)",textTransform:"uppercase",marginBottom:4}}>Avg</div>
+                          <span className="score-chip">{getGCAvg(cat.key,q.id)}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+
+                {/* Leaderboard */}
+                <div style={{marginTop:14}}>
+                  <div style={{fontWeight:600,fontSize:".9rem",marginBottom:8}}>Leaderboard</div>
+                  <table className="tbl">
+                    <thead><tr><th>Rank</th><th>Competitor</th><th>Division</th><th>Average</th></tr></thead>
+                    <tbody>
+                      {ranked.map((q,i)=>{
+                        const isTied=q.gcAvg && ranked.some((o,j)=>j!==i && o.gcAvg===q.gcAvg);
+                        return(
+                          <tr key={q.id} className={isTied?"tie-row":""}>
+                            <td className={i===0?"rank-1":i===1?"rank-2":i===2?"rank-3":""}>
+                              {q.gcAvg ? (["🥇","🥈","🥉"][i]||`#${i+1}`) : "—"}
+                            </td>
+                            <td>{q.name}{isTied && <span className="tie-label">TIE</span>}</td>
+                            <td style={{color:"var(--muted)",fontSize:".8rem"}}>{q.fromDiv}</td>
+                            <td><strong>{q.gcAvg||"—"}</strong></td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ── Beginner Challenge Scoring ──────────────────────────────────────────────
+function BeginnerChallengeScoring({comps,division,scores,setScores,onRandomize}){
+  const NUM_JUDGES = 3;
+  // Scoring model:
+  //   Amounts are SHARED (one value per event per competitor):
+  //     amounts.punches, amounts.hammerfists, amounts.kicks, amounts.situps
+  //   Judges score only the subjective fields:
+  //     judges[j].punchesPrec, punchesAgg, hammerfistsPrec, hammerfistsAgg,
+  //     kicksPrec, kicksAgg, kickholdHeight, kickholdForm
+  //
+  // Event totals (averaged across judges):
+  //   Punches     = amounts.punches/10 + avg(prec) + avg(agg)
+  //   Hammerfists = amounts.hammerfists/10 + avg(prec) + avg(agg)
+  //   Kicks       = amounts.kicks/10 + avg(prec) + avg(agg)
+  //   Kick Hold   = avg(height) + avg(form)
+  //   Situps      = amounts.situps/10
+  // Final = sum of event totals
+
+  function getAmount(compId,key){
+    const v=((scores[compId]||{}).amounts||{})[key];
+    return v==null||v===""?"":v;
+  }
+  function setAmount(compId,key,val){
+    setScores({
+      ...scores,
+      [compId]:{
+        ...(scores[compId]||{}),
+        amounts:{...((scores[compId]||{}).amounts||{}), [key]:val}
+      }
+    });
+  }
+  function nudgeAmount(compId,key,delta){
+    const cur=parseInt(getAmount(compId,key))||0;
+    setAmount(compId,key,Math.max(0,cur+delta));
+  }
+  function getJudge(compId,judgeIdx,field){
+    const v=(((scores[compId]||{}).judges||{})[judgeIdx]||{})[field];
+    return v==null||v===""?"":v;
+  }
+  function setJudge(compId,judgeIdx,field,val){
+    const prev=scores[compId]||{};
+    const prevJudges=prev.judges||{};
+    setScores({
+      ...scores,
+      [compId]:{
+        ...prev,
+        judges:{
+          ...prevJudges,
+          [judgeIdx]:{
+            ...(prevJudges[judgeIdx]||{}),
+            [field]:val
+          }
+        }
+      }
+    });
+  }
+
+  // Average a field across all 3 judges (ignore empty values)
+  function avgJudgeField(compId,field){
+    const vals=[];
+    for(let j=0;j<NUM_JUDGES;j++){
+      const v=parseFloat(getJudge(compId,j,field));
+      if(!isNaN(v)&&v>0) vals.push(v);
+    }
+    if(!vals.length) return 0;
+    return vals.reduce((a,b)=>a+b,0)/vals.length;
+  }
+
+  function eventTotal(compId,ev){
+    const amt = parseFloat(getAmount(compId,ev.key))||0;
+    if(ev.type==="count"){
+      return +(amt/10 + avgJudgeField(compId,`${ev.key}Prec`) + avgJudgeField(compId,`${ev.key}Agg`)).toFixed(2);
+    }
+    if(ev.type==="kickhold"){
+      return +(avgJudgeField(compId,"kickholdHeight") + avgJudgeField(compId,"kickholdForm")).toFixed(2);
+    }
+    if(ev.type==="situps"){
+      return +(amt/10).toFixed(2);
+    }
+    return 0;
+  }
+  function overallFinal(compId){
+    const total = EVENTS.reduce((s,ev)=>s+eventTotal(compId,ev),0);
+    if(total<=0) return null;
+    return total.toFixed(2);
+  }
+
+  const EVENTS = [
+    {key:"punches",      label:"Punches",         type:"count"},
+    {key:"hammerfists",  label:"Hammerfists",     type:"count"},
+    {key:"kicks",        label:"Front Snap Kicks",type:"count"},
+    {key:"kickhold",     label:"Kick Hold",       type:"kickhold"},
+    {key:"situps",       label:"Situps",          type:"situps"},
+  ];
+
+  const ranked = [...comps].map(c=>({...c,final:overallFinal(c.id)}))
+    .sort((a,b)=>(parseFloat(b.final)||0)-(parseFloat(a.final)||0));
+
+  // Shared amount counter (for punches, hammerfists, kicks, situps)
+  function AmountField({compId,amountKey}){
+    return(
+      <div style={{display:"flex",alignItems:"center",gap:4}}>
+        <button className="pts-btn" onClick={()=>nudgeAmount(compId,amountKey,-1)}>−</button>
+        <input type="number" min="0"
+          value={getAmount(compId,amountKey)}
+          onChange={e=>setAmount(compId,amountKey,e.target.value)}
+          style={{width:56,padding:"4px",textAlign:"center",background:"var(--bg)",border:"1px solid var(--border)",borderRadius:4,color:"var(--text)",fontSize:".88rem",fontWeight:600}}/>
+        <button className="pts-btn" onClick={()=>nudgeAmount(compId,amountKey,1)}>+</button>
+      </div>
+    );
+  }
+  // 1-5 per-judge scale
+  function ScaleField({compId,judgeIdx,field}){
+    return(
+      <select value={getJudge(compId,judgeIdx,field)}
+        onChange={e=>setJudge(compId,judgeIdx,field,e.target.value)}
+        style={{width:52,padding:"3px 4px",background:"var(--bg)",border:"1px solid var(--border)",borderRadius:4,color:"var(--text)",fontSize:".82rem"}}>
+        <option value="">—</option>
+        {[1,2,3,4,5].map(n=><option key={n} value={n}>{n}</option>)}
+      </select>
+    );
+  }
+
+  return(
+    <>
+      <div className="card">
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}>
+          <div className="card-title" style={{marginBottom:0}}>🥋 Beginner Challenge — {division}</div>
+          <button className="btn btn-ghost btn-sm" onClick={onRandomize}>🎲 Randomize Order</button>
+        </div>
+        <div style={{fontSize:".75rem",color:"var(--muted)",marginBottom:10}}>
+          Scale 1-5: 1=Needs Work, 3=Average, 5=Great &nbsp;·&nbsp; Kick Height: 1=Knee, 2=Waist, 3=Chest, 4=Head, 5=Above
+        </div>
+
+        {comps.length===0 && <div style={{color:"var(--muted)",fontSize:".85rem"}}>No competitors in this division.</div>}
+
+        {comps.map((c,ci)=>(
+          <div key={c.id} style={{
+            padding:"14px",marginBottom:14,borderRadius:8,
+            background:ci%2===0?"#0f1e45":"#451015",
+            border:"1px solid var(--border)"
+          }}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
+              <div style={{fontWeight:600,fontSize:"1rem"}}>{ci+1}. {c.name}</div>
+              {overallFinal(c.id)!==null && (
+                <div style={{display:"flex",alignItems:"center",gap:8}}>
+                  <span style={{fontSize:".72rem",color:"var(--muted)",textTransform:"uppercase"}}>Final</span>
+                  <span className="score-chip">{overallFinal(c.id)}</span>
+                </div>
+              )}
+            </div>
+
+            <div style={{overflowX:"auto"}}>
+              <table style={{width:"100%",borderCollapse:"collapse",fontSize:".82rem"}}>
+                <thead>
+                  <tr style={{borderBottom:"1px solid var(--border)"}}>
+                    <th style={{textAlign:"left",padding:"6px 6px",color:"var(--muted)",fontWeight:500,minWidth:110}}>Event</th>
+                    <th style={{textAlign:"left",padding:"6px 6px",color:"var(--muted)",fontWeight:500}}>Amount</th>
+                    <th style={{textAlign:"left",padding:"6px 6px",color:"var(--muted)",fontWeight:500}}>Field</th>
+                    {[0,1,2].map(j=>(
+                      <th key={j} style={{textAlign:"center",padding:"6px 4px",color:"var(--accent)",fontWeight:600}}>J{j+1}</th>
+                    ))}
+                    <th style={{textAlign:"center",padding:"6px 4px",color:"var(--muted)",fontWeight:500}}>Avg</th>
+                    <th style={{textAlign:"center",padding:"6px 6px",color:"var(--muted)",fontWeight:500}}>Event Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {EVENTS.map(ev=>{
+                    // Determine subjective rows for this event
+                    const subRows=[];
+                    if(ev.type==="count"){
+                      subRows.push({label:"Precision (1-5)",field:`${ev.key}Prec`});
+                      subRows.push({label:"Aggression (1-5)",field:`${ev.key}Agg`});
+                    } else if(ev.type==="kickhold"){
+                      subRows.push({label:"Height (1-5)",field:"kickholdHeight"});
+                      subRows.push({label:"Form (1-5)",field:"kickholdForm"});
+                    }
+                    // situps has no subjective rows
+                    const evTotal = eventTotal(c.id,ev);
+                    const hasAmount = ev.type!=="kickhold";
+
+                    if(subRows.length===0){
+                      // Situps: one row only
+                      return(
+                        <tr key={ev.key} style={{borderBottom:"1px solid var(--border)"}}>
+                          <td style={{padding:"6px 6px",fontWeight:600}}>{ev.label}</td>
+                          <td style={{padding:"6px 6px"}}><AmountField compId={c.id} amountKey={ev.key}/></td>
+                          <td style={{padding:"6px 6px",color:"var(--muted)"}}>Amount/10</td>
+                          <td colSpan={4} style={{padding:"6px 4px",textAlign:"center",color:"var(--muted)"}}>—</td>
+                          <td style={{padding:"6px 6px",textAlign:"center",fontWeight:700,color:evTotal>0?"var(--accent)":"var(--muted)"}}>{evTotal>0?evTotal.toFixed(2):"—"}</td>
+                        </tr>
+                      );
+                    }
+
+                    return subRows.map((row,ri)=>(
+                      <tr key={`${ev.key}_${ri}`} style={{borderBottom:ri===subRows.length-1?"1px solid var(--border)":"none"}}>
+                        {/* Event label: only on first row */}
+                        <td style={{padding:"6px 6px",fontWeight:ri===0?600:400,verticalAlign:"top"}}>
+                          {ri===0?ev.label:""}
+                        </td>
+                        {/* Amount field: only on first row (and only if event has an amount) */}
+                        <td rowSpan={ri===0?subRows.length:undefined}
+                            style={{padding:"6px 6px",verticalAlign:"middle",display:ri===0?"table-cell":"none"}}>
+                          {ri===0 && hasAmount ? <AmountField compId={c.id} amountKey={ev.key}/> : ""}
+                        </td>
+                        <td style={{padding:"4px 6px",color:"var(--muted)"}}>{row.label}</td>
+                        {[0,1,2].map(j=>(
+                          <td key={j} style={{padding:"4px 4px",textAlign:"center"}}>
+                            <ScaleField compId={c.id} judgeIdx={j} field={row.field}/>
+                          </td>
+                        ))}
+                        <td style={{padding:"4px 4px",textAlign:"center",color:"var(--muted)",fontSize:".8rem"}}>
+                          {avgJudgeField(c.id,row.field).toFixed(1)}
+                        </td>
+                        {/* Event total: only on first row, spanning rows */}
+                        {ri===0 && (
+                          <td rowSpan={subRows.length} style={{padding:"6px 6px",textAlign:"center",fontWeight:700,verticalAlign:"middle",color:evTotal>0?"var(--accent)":"var(--muted)"}}>
+                            {evTotal>0?evTotal.toFixed(2):"—"}
+                          </td>
+                        )}
+                      </tr>
+                    ));
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="card">
+        <div className="card-title">🏆 Leaderboard</div>
+        <table className="tbl">
+          <thead><tr><th>Rank</th><th>Competitor</th><th>Final Score</th></tr></thead>
+          <tbody>
+            {ranked.map((c,i)=>{
+              const isTied = c.final && ranked.some((o,j)=>j!==i && o.final===c.final);
+              return(
+                <tr key={c.id} className={isTied?"tie-row":""}>
+                  <td className={i===0?"rank-1":i===1?"rank-2":i===2?"rank-3":""}>
+                    {c.final ? (["🥇","🥈","🥉"][i]||`#${i+1}`) : "—"}
+                  </td>
+                  <td>{c.name}{isTied && <span className="tie-label">TIE</span>}</td>
+                  <td><strong>{c.final||"—"}</strong></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+// ── Kata Scoring ─────────────────────────────────────────────────────────────
+function KataScoring({comps,order,division,scores,setScores,onRandomize}){
+  const NUM_JUDGES = 3;
+
+  function setScore(id,j,val){
+    setScores({...scores,[id]:{...(scores[id]||{}),[j]:val}});
+  }
+  function nudgeScore(id,j,delta){
+    const cur = parseFloat((scores[id]||{})[j]) || 9.9;
+    const next = Math.min(10, Math.max(0, +(cur+delta).toFixed(1)));
+    setScore(id,j,next.toFixed(1));
+  }
+  function getAvg(id){
+    const vals = Object.values(scores[id]||{}).map(Number).filter(n=>!isNaN(n)&&n>0);
+    if(!vals.length) return null;
+    return (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2);
+  }
+
+  const ordered = order.length
+    ? order.map(id=>comps.find(c=>c.id===id)).filter(Boolean)
+    : comps;
+
+  const ranked = [...comps].map(c=>({...c,avg:getAvg(c.id)}))
+    .sort((a,b)=>(parseFloat(b.avg)||0)-(parseFloat(a.avg)||0));
+
+  return(
+    <>
+      <div className="card">
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}>
+          <div className="card-title" style={{marginBottom:0}}>📋 Score Entry — {division}</div>
+          <button className="btn btn-ghost btn-sm" onClick={onRandomize}>🎲 Randomize Order</button>
+        </div>
+        {ordered.length===0 && <div style={{color:"var(--muted)",fontSize:".85rem"}}>No competitors in this division.</div>}
+        {ordered.map((c,ci)=>(
+          <div key={c.id} className={ci%2===0?"kata-row-even":"kata-row-odd"}>
+            <div style={{fontWeight:600,marginBottom:8}}>{c.name}</div>
+            <div style={{display:"flex",gap:10,flexWrap:"wrap",alignItems:"flex-end"}}>
+              {Array.from({length:NUM_JUDGES},(_,j)=>(
+                <div key={j} style={{display:"flex",flexDirection:"column",gap:4}}>
+                  <label style={{fontSize:".72rem",color:"var(--muted)",textTransform:"uppercase",letterSpacing:".07em"}}>Judge {j+1}</label>
+                  <div className="pts-control" style={{gap:6}}>
+                    <button className="pts-btn" onClick={()=>nudgeScore(c.id,j,0.1)}>+</button>
+                    <span className="pts-num" style={{fontSize:"1.4rem",minWidth:40}}>{(scores[c.id]||{})[j]||"9.9"}</span>
+                    <button className="pts-btn" onClick={()=>nudgeScore(c.id,j,-0.1)}>−</button>
+                  </div>
+                </div>
+              ))}
+              {getAvg(c.id) && (
+                <div style={{paddingBottom:4}}>
+                  <div style={{fontSize:".7rem",color:"var(--muted)",textTransform:"uppercase",marginBottom:4,letterSpacing:".06em"}}>Avg</div>
+                  <span className="score-chip">{getAvg(c.id)}</span>
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="card">
+        <div className="card-title">🏆 Leaderboard</div>
+        <table className="tbl">
+          <thead><tr><th>Rank</th><th>Competitor</th><th>Average</th></tr></thead>
+          <tbody>
+            {ranked.map((c,i)=>{
+              const isTied = c.avg && ranked.some((o,j)=>j!==i && o.avg===c.avg);
+              return(
+                <tr key={c.id} className={isTied?"tie-row":""}>
+                  <td className={i===0?"rank-1":i===1?"rank-2":i===2?"rank-3":""}>
+                    {c.avg ? (["🥇","🥈","🥉"][i]||`#${i+1}`) : "—"}
+                  </td>
+                  <td>{c.name}{isTied && <span className="tie-label">TIE</span>}</td>
+                  <td><strong>{c.avg||"—"}</strong></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+// ── Sparring Bracket ──────────────────────────────────────────────────────────
+function SparringBracket({comps,division,rounds,pts,winners,onChange,onRandomize,modeLabel}){
+  const label = modeLabel || "Sparring";
+  const [timerSec,setTimerSec] = useState(120);
+  const [running,setRunning]   = useState(false);
+  const [timerMax,setTimerMax] = useState(120);
+  const timerRef = useRef(null);
+
+  useEffect(()=>{
+    if(running){
+      timerRef.current = setInterval(()=>{
+        setTimerSec(s=>{ if(s<=1){ setRunning(false); clearInterval(timerRef.current); return 0; } return s-1; });
+      },1000);
+    } else clearInterval(timerRef.current);
+    return ()=>clearInterval(timerRef.current);
+  },[running]);
+
+  function fmt(s){ return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; }
+  function resetTimer(v){ setRunning(false); const t=v||timerMax; setTimerSec(t); }
+
+  // resolve competitor for a slot in a given round/pair
+  function resolveComp(rIdx,pIdx,slot){
+    if(rIdx===0) return rounds[0]?.[pIdx]?.[slot]||null;
+    const srcPair = pIdx*2+slot;
+    const wId = winners[`${rIdx-1}_${srcPair}`];
+    return wId ? comps.find(c=>c.id===wId)||null : null;
+  }
+
+  function addPts(rIdx,pIdx,slot,delta){
+    const key=`${rIdx}_${pIdx}_${slot}`;
+    const cur=(pts[key]||0)+delta;
+    onChange(rounds,{...pts,[key]:Math.max(0,cur)},winners);
+  }
+
+  function declareWinner(rIdx,pIdx,compId){
+    onChange(rounds,pts,{...winners,[`${rIdx}_${pIdx}`]:compId});
+  }
+
+  if(comps.length<2) return(
+    <div className="card"><div className="empty-state">Need at least 2 competitors for sparring.</div></div>
+  );
+
+  return(
+    <>
+      <div className="card">
+        <div className="card-title">⏱ Match Timer</div>
+        <div className="timer-big">{fmt(timerSec)}</div>
+        <div className="timer-row">
+          <button className="btn btn-primary btn-sm" onClick={()=>setRunning(r=>!r)}>
+            {running?"⏸ Pause":"▶ Start"}
+          </button>
+          <button className="btn btn-ghost btn-sm" onClick={()=>resetTimer()}>↺ Reset</button>
+          <select style={{maxWidth:100}} value={timerMax}
+            onChange={e=>{ const v=+e.target.value; setTimerMax(v); resetTimer(v); }}>
+            <option value={60}>1 min</option>
+            <option value={90}>1:30</option>
+            <option value={120}>2 min</option>
+            <option value={180}>3 min</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="card">
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}>
+          <div className="card-title" style={{marginBottom:0}}>{label==="Sword Fighting"?"🗡️":"⚔️"} {label} Bracket — {division}</div>
+          <button className="btn btn-ghost btn-sm" onClick={onRandomize}>🎲 Randomize Bracket</button>
+        </div>
+        <div className="bracket-scroll">
+          <div className="bracket">
+            {rounds.map((pairs,rIdx)=>(
+              <div key={rIdx} className="round-col">
+                <div className="round-label">{ROUND_NAMES[rIdx]||`Round ${rIdx+1}`}</div>
+                {pairs.map((_,pIdx)=>{
+                  const c0 = resolveComp(rIdx,pIdx,0);
+                  const c1 = resolveComp(rIdx,pIdx,1);
+                  const w  = winners[`${rIdx}_${pIdx}`];
+                  const p0 = pts[`${rIdx}_${pIdx}_0`]||0;
+                  const p1 = pts[`${rIdx}_${pIdx}_1`]||0;
+
+                  const isTied = c0 && c1 && !w && p0>0 && p0===p1;
+
+                  return(
+                    <div key={pIdx} className={`match-box${isTied?" tied":""}`}>
+                      {[c0,c1].map((c,slot)=>{
+                        const p    = slot===0?p0:p1;
+                        const isW  = w && c && w===c.id;
+                        const isL  = w && c && w!==c.id;
+                        const isBye= !c;
+                        return(
+                          <div key={slot}>
+                            {slot===1 && (isTied
+                              ? <div style={{textAlign:"center",padding:"3px 0",background:"#2a1f00",color:"#c0870a",fontSize:".72rem",fontWeight:700,letterSpacing:".1em"}}>TIE</div>
+                              : <div className="match-divider"/>
+                            )}
+                            <div className={`match-fighter slot-${slot}${isW?" winner":""}${isL?" loser":""}${isBye?" bye":""}`}
+                              title={c&&!isBye?"Click to declare winner":""}
+                              onClick={()=>c&&!isBye&&declareWinner(rIdx,pIdx,c.id)}>
+                              <span className="fighter-name">
+                                {c ? c.name : "BYE"}
+                                {isW && <span className="win-label">W</span>}
+                              </span>
+                              {c && !isBye && (
+                                <div className="pts-control" onClick={e=>e.stopPropagation()}>
+                                  <button className="pts-btn" onClick={()=>addPts(rIdx,pIdx,slot,-1)}>−</button>
+                                  <span className="pts-num">{p}</span>
+                                  <button className="pts-btn" onClick={()=>addPts(rIdx,pIdx,slot,1)}>+</button>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </div>
+        <p style={{color:"var(--muted)",fontSize:".75rem",marginTop:10}}>
+          Use +/− to tally points. Click a fighter's row to declare them winner and advance the bracket.
+        </p>
+      </div>
+    </>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// TV DISPLAY
+// ═══════════════════════════════════════════════════════════════════════
+function TVPage({comps,rings,divGroupMode,divOverrides}){
+  const [tick,setTick]=useState(0);
+  useEffect(()=>{ const t=setInterval(()=>setTick(x=>x+1),2000); return()=>clearInterval(t); },[]);
+
+  function tvCompsInDiv(d){
+    const parts=d.split(" · ");
+    const ev=parts[parts.length-1]; // event is always last
+    return comps.filter(c=>divKey(c,ev,divGroupMode,divOverrides)===d && (c.events||[]).includes(ev));
+  }
+
+  function kataRanked(rd){
+    if(!rd.division||rd.mode!=="kata") return [];
+    return tvCompsInDiv(rd.division)
+      .map(c=>{
+        const vals=Object.values(rd.kataScores[c.id]||{}).map(Number).filter(n=>!isNaN(n)&&n>0);
+        return {...c, avg: vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length):null};
+      })
+      .filter(c=>c.avg!==null)
+      .sort((a,b)=>b.avg-a.avg);
+  }
+
+  function bcRanked(rd){
+    if(!rd.division||rd.mode!=="bc") return [];
+    const scores = rd.bcScores||{};
+    function finalFor(compId){
+      const s = scores[compId]||{};
+      const amounts = s.amounts||{};
+      const judges = s.judges||{};
+      const n = x => parseFloat(x)||0;
+      function avgField(field){
+        const vals=[];
+        for(let j=0;j<3;j++){
+          const v=parseFloat((judges[j]||{})[field]);
+          if(!isNaN(v)&&v>0) vals.push(v);
+        }
+        if(!vals.length) return 0;
+        return vals.reduce((a,b)=>a+b,0)/vals.length;
+      }
+      const total =
+        (n(amounts.punches)/10     + avgField("punchesPrec")     + avgField("punchesAgg")) +
+        (n(amounts.hammerfists)/10 + avgField("hammerfistsPrec") + avgField("hammerfistsAgg")) +
+        (n(amounts.kicks)/10       + avgField("kicksPrec")       + avgField("kicksAgg")) +
+        (avgField("kickholdHeight") + avgField("kickholdForm")) +
+        (n(amounts.situps)/10);
+      return +total.toFixed(2);
+    }
+    return tvCompsInDiv(rd.division)
+      .map(c=>({...c, avg: finalFor(c.id)}))
+      .filter(c=>c.avg>0)
+      .sort((a,b)=>b.avg-a.avg);
+  }
+
+  function currentMatch(rd){
+    const isBracket = rd.mode==="sparring"||rd.mode==="sword";
+    if(!rd.division||!isBracket) return null;
+    const bRounds = rd.mode==="sword"?rd.swordRounds:rd.bracketRounds;
+    const bPts    = rd.mode==="sword"?rd.swordPts:rd.bracketPts;
+    const bWin    = rd.mode==="sword"?rd.swordWinners:rd.bracketWinners;
+    if(!bRounds.length) return null;
+    const dc = tvCompsInDiv(rd.division);
+    for(let rIdx=0;rIdx<bRounds.length;rIdx++){
+      for(let pIdx=0;pIdx<bRounds[rIdx].length;pIdx++){
+        if(bWin[`${rIdx}_${pIdx}`]) continue;
+        function res(ri,pi,slot){
+          if(ri===0) return bRounds[0]?.[pi]?.[slot]||null;
+          const sp=pi*2+slot;
+          const wId=bWin[`${ri-1}_${sp}`];
+          return wId?dc.find(c=>c.id===wId)||null:null;
+        }
+        const c0=res(rIdx,pIdx,0), c1=res(rIdx,pIdx,1);
+        if(!c0&&!c1) continue;
+        return{
+          c0,c1,
+          p0:bPts[`${rIdx}_${pIdx}_0`]||0,
+          p1:bPts[`${rIdx}_${pIdx}_1`]||0,
+          label:ROUND_NAMES[rIdx]||`Round ${rIdx+1}`
+        };
+      }
+    }
+    return null;
+  }
+
+  return(
+    <div className="tv-wrap">
+      <div className="tv-logo">⚔ SKY GAMES</div>
+      <div className="tv-sub">Sky Centers · Live Scoring · All Rings</div>
+      <div className="tv-grid">
+        {[1,2,3,4].map(r=>{
+          const rd   = rings[r];
+          const kata = kataRanked(rd);
+          const bc   = bcRanked(rd);
+          const match= currentMatch(rd);
+          return(
+            <div key={r} className="tv-card">
+              <div className="tv-ring-title">
+                Ring {r}{rd.mode==="kata"?" · 🎭 Kata":rd.mode==="sparring"?" · ⚔️ Sparring":rd.mode==="sword"?" · 🗡️ Sword Fighting":rd.mode==="bc"?" · 🥋 Beginner Challenge":""}
+              </div>
+              {rd.division && <div className="tv-div-label">{rd.division}</div>}
+
+              {!rd.division && <div className="tv-empty">Awaiting assignment</div>}
+
+              {rd.mode==="kata" && kata.length>0 && kata.slice(0,5).map((c,i)=>(
+                <div key={c.id} className="tv-row">
+                  <div className="tv-rank">{["🥇","🥈","🥉","4","5"][i]}</div>
+                  <div className="tv-name">{c.name}</div>
+                  <div className="tv-score">{c.avg.toFixed(2)}</div>
+                </div>
+              ))}
+              {rd.mode==="kata" && rd.division && kata.length===0 && (
+                <div className="tv-empty">No scores yet</div>
+              )}
+
+              {rd.mode==="bc" && bc.length>0 && bc.slice(0,5).map((c,i)=>(
+                <div key={c.id} className="tv-row">
+                  <div className="tv-rank">{["🥇","🥈","🥉","4","5"][i]}</div>
+                  <div className="tv-name">{c.name}</div>
+                  <div className="tv-score">{c.avg.toFixed(2)}</div>
+                </div>
+              ))}
+              {rd.mode==="bc" && rd.division && bc.length===0 && (
+                <div className="tv-empty">No scores yet</div>
+              )}
+
+              {(rd.mode==="sparring"||rd.mode==="sword") && match && (
+                <div>
+                  <div style={{fontSize:".7rem",color:"var(--muted)",textTransform:"uppercase",letterSpacing:".1em",marginBottom:10}}>{match.label}</div>
+                  <div className="tv-match">
+                    <div className="tv-fighter-block">
+                      <div className="tv-fighter-name">{match.c0?match.c0.name:"TBD"}</div>
+                      <div className="tv-fighter-pts">{match.p0}</div>
+                    </div>
+                    <div className="tv-vs">VS</div>
+                    <div className="tv-fighter-block">
+                      <div className="tv-fighter-name">{match.c1?match.c1.name:"TBD"}</div>
+                      <div className="tv-fighter-pts">{match.p1}</div>
+                    </div>
+                  </div>
+                </div>
+              )}
+              {(rd.mode==="sparring"||rd.mode==="sword") && !match && rd.division && (
+                <div className="tv-empty">All matches complete 🏆</div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ── mount ────────────────────────────────────────────────────────────────────
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<App/>);
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
